@@ -1,0 +1,17 @@
+# rahasia
+.env
+.env.*
+!.env.example
+# dependensi & build
+node_modules/
+vendor/
+dist/
+build/
+# OS/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+# data lokal
+*.log
+*.sqlite
