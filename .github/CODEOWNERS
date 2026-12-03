@@ -1,0 +1,15 @@
+# Reviewer otomatis per folder.
+# Aturan di bawah mengalahkan aturan di atasnya.
+
+# Default: semua file
+*                       @Ediputra07
+
+frontend/               @adimas755’s
+backend/                @Ediputra07
+database/               @farhanayyasi @Ediputra07
+deploy/                 @Alssfraby
+docs/                   @nailujihar's
+
+# Dockerfile dan workflow diperiksa DevOps
+**/Dockerfile           @Alssfraby
+.github/workflows/      @Alssfraby

@@ -1,0 +1,29 @@
+# Normalisasi line ending: semua file teks disimpan sebagai LF di repo.
+* text=auto eol=lf
+
+# Wajib LF (dijalankan di container Linux)
+*.sh            text eol=lf
+Dockerfile      text eol=lf
+*.yml           text eol=lf
+*.yaml          text eol=lf
+*.conf          text eol=lf
+.env.example    text eol=lf
+
+# Skrip Windows tetap CRLF
+*.bat           text eol=crlf
+*.cmd           text eol=crlf
+*.ps1           text eol=crlf
+
+# Biner, jangan diubah
+*.png           binary
+*.jpg           binary
+*.jpeg          binary
+*.gif           binary
+*.ico           binary
+*.pdf           binary
+*.docx          binary
+*.xlsx          binary
+*.pptx          binary
+*.zip           binary
+*.woff          binary
+*.woff2         binary

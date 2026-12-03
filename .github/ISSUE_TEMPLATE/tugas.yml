@@ -1,0 +1,49 @@
+name: Tugas
+description: Pekerjaan yang perlu dikerjakan (fitur, konfigurasi, dokumentasi)
+title: "[Tugas] "
+labels: ["tugas"]
+body:
+  - type: textarea
+    id: deskripsi
+    attributes:
+      label: Apa yang dikerjakan
+      description: Jelaskan singkat dan konkret.
+      placeholder: Membuat endpoint POST /api/checkins untuk menyimpan check-in harian.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - backend
+        - frontend
+        - database
+        - deploy
+        - docs
+    validations:
+      required: true
+
+  - type: textarea
+    id: selesai
+    attributes:
+      label: Dianggap selesai kalau
+      description: Kriteria yang bisa dicek. Satu baris per kriteria.
+      placeholder: |
+        - [ ] Endpoint mengembalikan 201 dan data tersimpan
+        - [ ] Diuji di Postman, screenshot ditempel di PR
+    validations:
+      required: true
+
+  - type: input
+    id: tenggat
+    attributes:
+      label: Tenggat
+      placeholder: "2026-12-07"
+
+  - type: textarea
+    id: ketergantungan
+    attributes:
+      label: Bergantung pada
+      description: Issue lain yang harus selesai dulu, misalnya #3.
