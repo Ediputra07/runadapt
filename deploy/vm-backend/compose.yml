@@ -1,0 +1,23 @@
+# VM-backend: 2 instance aplikasi di belakang Nginx (load balancer)
+# Tahap skeleton: app1/app2 masih memakai traefik/whoami (menampilkan hostname).
+# Nanti diganti dengan image Laravel dari backend/.
+
+services:
+  app1:
+    image: traefik/whoami
+    hostname: app1
+    restart: unless-stopped
+
+  app2:
+    image: traefik/whoami
+    hostname: app2
+    restart: unless-stopped
+
+  lb:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [app1, app2]
+    restart: unless-stopped
