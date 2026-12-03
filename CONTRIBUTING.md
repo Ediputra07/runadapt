@@ -32,9 +32,9 @@ Pakai editor yang mendukung **EditorConfig** (VS Code: pasang ekstensi *EditorCo
 Selalu mulai dari `main` terbaru:
 
 ```bash
-git checkout main
+git git switch main
 git pull
-git checkout -b feat/checkin-api
+git switch -c feat/checkin-api
 ```
 
 | Awalan | Untuk | Contoh |
@@ -80,7 +80,7 @@ git push -u origin feat/checkin-api
 ### Branch tertinggal dari `main`
 
 ```bash
-git checkout feat/checkin-api
+git switch feat/checkin-api
 git fetch origin
 git merge origin/main     # selesaikan konflik bila ada, lalu commit dan push
 ```
@@ -92,7 +92,7 @@ Pakai `merge`, bukan `rebase`, supaya tidak perlu force push.
 Versi stabil ditandai dengan **tag** di `main`. VM di-deploy dari tag, bukan dari commit sembarang.
 
 ```bash
-git checkout main && git pull
+git switch main && git pull
 git tag v0.1-skeleton
 git push origin v0.1-skeleton
 ```
