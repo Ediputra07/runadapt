@@ -1,0 +1,27 @@
+# Aturan label otomatis berdasarkan folder yang diubah di pull request.
+
+frontend:
+  - changed-files:
+      - any-glob-to-any-file: 'frontend/**'
+
+backend:
+  - changed-files:
+      - any-glob-to-any-file: 'backend/**'
+
+db:
+  - changed-files:
+      - any-glob-to-any-file: 'database/**'
+
+deploy:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'deploy/**'
+          - '**/Dockerfile'
+          - '**/docker-compose*.yml'
+          - '.github/workflows/**'
+
+docs:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docs/**'
+          - '**/*.md'
