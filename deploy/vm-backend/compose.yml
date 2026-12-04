@@ -1,16 +1,20 @@
-# VM-backend: 2 instance aplikasi di belakang Nginx (load balancer)
-# Tahap skeleton: app1/app2 masih memakai traefik/whoami (menampilkan hostname).
-# Nanti diganti dengan image Laravel dari backend/.
+# VM-backend: 2 instance Laravel di belakang Nginx (load balancer).
+# Kedua instance memakai image yang sama dan konfigurasi yang sama (.env),
+# hanya hostname yang berbeda agar terlihat instance mana yang melayani.
 
 services:
   app1:
-    image: traefik/whoami
+    build: ../../backend
+    image: runadapt-backend:latest
     hostname: app1
+    env_file: .env
     restart: unless-stopped
 
   app2:
-    image: traefik/whoami
+    build: ../../backend
+    image: runadapt-backend:latest
     hostname: app2
+    env_file: .env
     restart: unless-stopped
 
   lb:
