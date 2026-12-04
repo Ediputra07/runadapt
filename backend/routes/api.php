@@ -1,13 +1,10 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
-
+// Status instance dan database (dipakai untuk uji load balancing)
 Route::get('/health', function () {
     try {
         DB::select('select 1');
@@ -22,4 +19,16 @@ Route::get('/health', function () {
         'database' => $db,
         'time'     => now()->toIso8601String(),
     ]);
+});
+
+// Autentikasi (tanpa token)
+Route::prefix('auth')->group(function () {
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
+});
+
+// Butuh token: header Authorization: Bearer <token>
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/auth/logout', [AuthController::class, 'logout']);
+    Route::get('/me', [AuthController::class, 'me']);
 });
