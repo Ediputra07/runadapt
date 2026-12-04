@@ -9,7 +9,7 @@ Klien ──▶ VM-backend :80
                 └─ app2
 ```
 
-Tahap sekarang: **skeleton**. `app1` dan `app2` memakai image `traefik/whoami` yang menampilkan nama host, untuk membuktikan pembagian beban dan failover. Nanti diganti dengan image Laravel dari `backend/`.
+`app1` dan `app2` menjalankan image Laravel yang sama (dibangun dari `backend/`), dengan konfigurasi yang sama dari `.env`. Hanya `hostname` yang berbeda, sehingga endpoint `/api/health` menunjukkan instance mana yang melayani. Database berada di Supabase (PostgreSQL), di luar VM.
 
 ## Isi folder
 
@@ -17,6 +17,7 @@ Tahap sekarang: **skeleton**. `app1` dan `app2` memakai image `traefik/whoami` y
 |---|---|
 | `setup-vm.sh` | Menyiapkan VM Ubuntu bersih: Docker, Docker Compose, Git |
 | `compose.yml` | Definisi 3 container: `app1`, `app2`, `lb` |
+| `.env.example` | Daftar variabel lingkungan untuk kedua instance. Salin ke `.env` |
 | `nginx.conf` | Konfigurasi load balancer round-robin + passive health check |
 
 ## Spesifikasi VM (uji di laptop)
@@ -36,9 +37,12 @@ Di VM:
 git clone https://github.com/Ediputra07/runadapt.git
 cd runadapt/deploy/vm-backend
 bash setup-vm.sh          # sekali saja, lalu logout dan login lagi
-docker compose up -d
+cp .env.example .env      # isi APP_KEY dan kredensial Supabase
+docker compose up -d --build
 docker compose ps         # app1, app2, lb harus Up
 ```
+
+`APP_KEY` harus **sama** untuk kedua instance (keduanya membaca `.env` yang sama). Kalau berbeda, data terenkripsi dari satu instance tidak bisa dibaca instance lain.
 
 ## Pengujian
 
@@ -46,9 +50,9 @@ Ganti `<IP_VM>` dengan IP VM (contoh di laptop: `192.168.56.101`). Jalankan dari
 
 **1. Pembagian beban (round-robin)**
 ```bash
-for i in $(seq 1 20); do curl -s -m 5 http://<IP_VM> | grep Hostname; done | sort | uniq -c
+for i in $(seq 1 20); do curl -s -m 5 http://<IP_VM>/api/health | grep -o "app[12]"; done | sort | uniq -c
 ```
-Hasil: sekitar 10 `app1` dan 10 `app2`.
+Hasil: sekitar 10 `app1` dan 10 `app2`. Respons lengkap juga harus berisi `"database":"ok"`.
 
 **2. Failover (satu instance mati)**
 ```bash
@@ -57,7 +61,7 @@ docker compose stop app1
 ```
 ```bash
 # di host
-for i in $(seq 1 10); do curl -s -m 5 http://<IP_VM> | grep Hostname; done | sort | uniq -c
+for i in $(seq 1 10); do curl -s -m 5 http://<IP_VM>/api/health | grep -o "app[12]"; done | sort | uniq -c
 ```
 Hasil: 10 `app2`, tanpa error. Satu request pertama bisa tertunda sekitar 2 detik saat Nginx mendeteksi `app1` mati.
 
