@@ -5,14 +5,12 @@
 services:
   app1:
     build: ../../backend
-    image: runadapt-backend:latest
     hostname: app1
     env_file: .env
     restart: unless-stopped
 
   app2:
     build: ../../backend
-    image: runadapt-backend:latest
     hostname: app2
     env_file: .env
     restart: unless-stopped
