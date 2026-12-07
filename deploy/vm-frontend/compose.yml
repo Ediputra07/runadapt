@@ -1,0 +1,15 @@
+# VM-frontend: Nginx menyajikan SPA dan meneruskan /api/ ke VM-backend.
+# Nilai BACKEND_URL diambil dari .env (lihat .env.example).
+
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    env_file: .env
+    volumes:
+      # Template diproses otomatis oleh image nginx (envsubst) menjadi default.conf
+      - ./default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      # Isi folder ini = file statis yang disajikan (nanti hasil build SPA)
+      - ./public:/usr/share/nginx/html:ro
+    restart: unless-stopped
