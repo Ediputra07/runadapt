@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\AdaptationController;
+use App\Http\Controllers\CheckinController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\RunController;
+use App\Http\Controllers\SessionController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\ProfileController;
@@ -37,4 +42,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('profile', [ProfileController::class, 'update']);
     Route::post('plans', [PlanController::class, 'store']);
     Route::get('plans/current', [PlanController::class, 'current']);
+    Route::get('runs', [RunController::class, 'index']);
+    Route::post('runs', [RunController::class, 'store']);
+    Route::get('checkins/today', [CheckinController::class, 'today']);
+    Route::post('checkins', [CheckinController::class, 'store']);
+    Route::patch('sessions/{id}', [SessionController::class, 'update'])->whereNumber('id');
+    Route::get('adaptations', [AdaptationController::class, 'index']);
+    Route::get('dashboard', [DashboardController::class, 'show']);
 });

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PlanSession;
 use App\Models\TrainingPlan;
 use App\Services\PlanBuilder;
 use DateTimeImmutable;
@@ -57,7 +58,13 @@ class PlanController extends Controller
                 'status' => TrainingPlan::STATUS_ACTIVE,
             ]);
 
-            $plan->sessions()->createMany($sessions);
+            // Satu INSERT untuk semua sesi (sebelumnya satu INSERT per sesi, ± 2–3 detik ke Supabase).
+            $now = now();
+            PlanSession::insert(array_map(fn ($s) => $s + [
+                'training_plan_id' => $plan->id,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ], $sessions));
 
             return $plan;
         });
