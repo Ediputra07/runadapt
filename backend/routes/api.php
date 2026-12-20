@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DailyCheckinController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\ProfileController;
@@ -31,6 +32,9 @@ Route::prefix('auth')->group(function () {
 
 // Butuh token: header Authorization: Bearer <token>
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('checkins', [DailyCheckinController::class, 'index']);
+    Route::post('checkins', [DailyCheckinController::class, 'store']);
+    Route::get('checkins/{checkin}', [DailyCheckinController::class, 'show']);
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::get('profile', [ProfileController::class, 'show']);
