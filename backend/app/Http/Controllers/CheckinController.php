@@ -9,6 +9,16 @@ use Illuminate\Support\Carbon;
 
 class CheckinController extends Controller
 {
+    /** GET /api/checkins — riwayat check-in. */
+    public function index(Request $request): JsonResponse
+    {
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Riwayat check-in berhasil diambil.',
+            'data' => $request->user()->dailyCheckins()->orderByDesc('checkin_date')->paginate(15),
+        ]);
+    }
+
     /** GET /api/checkins/today — check-in hari ini, null bila belum. */
     public function today(Request $request): JsonResponse
     {
@@ -36,6 +46,8 @@ class CheckinController extends Controller
         $checkin = $user->dailyCheckins()->create($v + ['checkin_date' => Carbon::today()->toDateString()]);
 
         return response()->json([
+            'status' => 'success',
+            'message' => 'Daily Check-in berhasil disimpan.',
             'data' => $checkin,
             'adaptation' => $adaptation->evaluate($user),
         ], 201);

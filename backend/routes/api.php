@@ -46,6 +46,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('runs', [RunController::class, 'store']);
     Route::get('checkins/today', [CheckinController::class, 'today']);
     Route::post('checkins', [CheckinController::class, 'store']);
+    Route::get('checkins', [CheckinController::class, 'index']);
     Route::patch('sessions/{id}', [SessionController::class, 'update'])->whereNumber('id');
     Route::get('adaptations', [AdaptationController::class, 'index']);
     Route::get('dashboard', [DashboardController::class, 'show']);
