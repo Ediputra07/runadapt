@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import './globals.css'
 import { QueryProvider } from '@/providers/QueryProvider'
+import { AuthGuard } from '@/providers/AuthGuard'
 
 export const metadata: Metadata = {
   title: 'RunAdapt – Pelatih Lari Adaptif Berbasis Web',
@@ -24,7 +25,9 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans bg-[#F7F8F5] text-[#181D1B] antialiased">
-        <QueryProvider>{children}</QueryProvider>
+        <QueryProvider>
+          <AuthGuard>{children}</AuthGuard>
+        </QueryProvider>
       </body>
     </html>
   )

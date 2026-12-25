@@ -8,7 +8,7 @@ Terakhir diperbarui: 24 Desember 2026
 
 ## Belum
 - [ ] Deploy main ke VM-backend, jalankan koleksi "RunAdapt API" di "RunAdapt - VM lab".
-- [ ] Putuskan cara deploy Next.js di VM-frontend (butuh server Node atau static export).
+- [ ] Pasang hasil static export di VM-frontend (`deploy/vm-frontend/README.md`).
 - [ ] Frontend: catat lari, lewati sesi, dasbor, adaptasi.
 - [ ] Frontend: hapus klaim Strava; ganti placeholder Riwayat dan Progres.
 - [ ] Jihar: skenario uji, sumber angka aturan, SRS diselaraskan.

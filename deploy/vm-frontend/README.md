@@ -46,6 +46,15 @@ Buka `http://<IP bridged VM-frontend>` dari browser PC lab atau laptop di LAN la
 2. **Login lewat frontend:** login dengan akun uji, lalu "Cek /api/me" menampilkan data user.
 3. **Backend tidak terbuka ke LAN:** dari laptop lain di LAN, `http://192.168.56.101` tidak dapat dibuka. Hanya PC lab (host) dan VM-frontend yang bisa menjangkaunya.
 
-## Mengganti halaman uji dengan SPA
+## Memasang SPA
 
-Hasil build SPA (`npm run build` → folder `dist/`) disalin ke `public/` (atau ubah volume di `compose.yml` ke folder build), lalu `docker compose restart web`. Pemanggilan API dari SPA cukup memakai path relatif `/api/...`.
+Build dikerjakan di laptop (VM terlalu kecil), lalu hasilnya disalin ke `site/`:
+
+```bash
+cd frontend && npm ci && npm run build            # menghasilkan out/
+tar -C out -czf ../spa.tar.gz . && cd ..
+scp spa.tar.gz rf:~
+ssh rf 'cd ~/runadapt && git pull && cd deploy/vm-frontend && rm -rf site && mkdir site && tar -xzf ~/spa.tar.gz -C site && docker compose up -d --force-recreate'
+```
+
+Halaman uji load balancing tersedia di `/uji.html`. Pemanggilan API memakai path relatif `/api/...`.
