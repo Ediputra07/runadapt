@@ -15,3 +15,6 @@ Thumbs.db
 # data lokal
 *.log
 *.sqlite
+# hasil build SPA di VM-frontend
+deploy/vm-frontend/site/
+frontend/out/
