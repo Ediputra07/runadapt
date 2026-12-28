@@ -4,7 +4,7 @@ import type {
   CreateDailyCheckinResponse,
   DailyCheckin,
   DailyCheckinListResponse,
-  DailyCheckinShowResponse,
+  TodayCheckinResponse,
   LaravelPaginatedResponse,
 } from '@/types'
 
@@ -23,8 +23,8 @@ export const checkinService = {
     return res.data.data
   },
 
-  getCheckinById: async (id: number): Promise<DailyCheckin> => {
-    const res = await api.get<DailyCheckinShowResponse>(`/checkins/${id}`)
+  getToday: async (): Promise<DailyCheckin | null> => {
+    const res = await api.get<TodayCheckinResponse>('/checkins/today')
     return res.data.data
   },
 }
