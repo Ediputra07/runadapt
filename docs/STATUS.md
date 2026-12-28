@@ -3,10 +3,10 @@
 Terakhir diperbarui: 29 Desember 2026
 
 ## Sedang ditinjau
-- [Skenario adaptasi #14](qa/skenario-adaptasi.md) berisi 18 kasus. Untuk seeder #24, gunakan R1-01, R2-01, R4-01 dan R3-01 sebagai kondisi awal demo.
-- Uji lokal `AdaptationRulesTest` pada 29 Desember lulus 23 kasus dengan 45 pemeriksaan. Perubahan target tersimpan dan respons API masih perlu diuji. Pemilik VM menangani deployment dan uji lab.
+- [Seeder demo #24](qa/demo-adaptasi.md) menggunakan R1-01, R2-01, R4-01 dan R3-01. Uji lokal SQLite dalam memori lulus 27 tes dengan 104 pemeriksaan pada 29 Desember, termasuk login, respons API, perubahan target, pengulangan dan pembatalan transaksi. Pemilik VM menangani deployment dan uji lab.
 
 ## Selesai (di main)
+- [Skenario adaptasi #14](qa/skenario-adaptasi.md) memuat 18 kasus (PR #34). Uji lokal `AdaptationRulesTest` lulus 23 kasus dengan 45 pemeriksaan.
 - Backend: auth, profil, rencana, lari, check-in, adaptasi R1-R4, dasbor, rate limiter.
 - Frontend Next.js (PR #32): daftar/login, onboarding, rencana, check-in.
 
