@@ -6,7 +6,7 @@ Menyajikan SPA dan menjadi **satu-satunya pintu masuk** dari jaringan lab. Permi
 Browser (PC/laptop di LAN lab)
    │  http://<IP bridged VM-frontend>
 VM-frontend: nginx (container)
-   ├─ /        → file statis di public/ (SPA)
+   ├─ /        → file statis di site/ (SPA)
    └─ /api/    → BACKEND_URL (VM-backend: lb → app1, app2) → Supabase
 ```
 
@@ -17,7 +17,7 @@ VM-frontend: nginx (container)
 | `compose.yml` | Container `web` (nginx:alpine) |
 | `default.conf.template` | Konfigurasi Nginx; `${BACKEND_URL}` diisi dari `.env` saat container mulai |
 | `.env.example` | `BACKEND_URL` (alamat VM-backend dari sisi VM-frontend) |
-| `public/` | File yang disajikan. Sekarang berisi halaman uji; nanti diganti hasil build SPA |
+| `site/` | Hasil build SPA yang disajikan Nginx, termasuk halaman uji `/uji.html` |
 
 ## Spesifikasi VM
 
@@ -48,13 +48,64 @@ Buka `http://<IP bridged VM-frontend>` dari browser PC lab atau laptop di LAN la
 
 ## Memasang SPA
 
-Build dikerjakan di laptop (VM terlalu kecil), lalu hasilnya disalin ke `site/`:
+### 1. Laptop, Git Bash
+
+Setelah PR masuk ke main, gunakan Node.js 22.6+ atau 24 dan alias SSH `rf`.
+Build di checkout sementara agar file lokal dan arsip sebelumnya tetap aman.
+Jalankan `npm run build` agar langkah `postbuild` menyiapkan data navigasi Next.js di Windows.
 
 ```bash
-cd frontend && npm ci && npm run build            # menghasilkan out/
-tar -C out -czf ../spa.tar.gz . && cd ..
-scp spa.tar.gz rf:~
-ssh rf 'cd ~/runadapt && git pull && cd deploy/vm-frontend && rm -rf site && mkdir site && tar -xzf ~/spa.tar.gz -C site && docker compose up -d --force-recreate'
+(
+  set -eo pipefail
+  cd ~/Documents/runadapt
+  git fetch origin main
+  git rev-parse --short origin/main
+  build=$(mktemp -d)
+  git archive origin/main frontend | tar -xf - -C "$build"
+  cd "$build/frontend"
+  npm ci
+  npm run build
+  npm run test:export
+  tar -czf ../spa-next.tar.gz -C out .
+  scp ../spa-next.tar.gz rf:~/
+)
 ```
 
-Halaman uji load balancing tersedia di `/uji.html`. Pemanggilan API memakai path relatif `/api/...`.
+### 2. VM-frontend
+
+Setelah transfer sukses, jalankan `ssh rf` dari laptop. Pada VM cek `date -Is` dan pastikan jamnya sesuai. Jalankan dari akun pemilik repo.
+
+```bash
+(
+  set -e
+  cd ~/runadapt
+  test "$(git branch --show-current)" = main
+  git pull --ff-only origin main
+  git rev-parse --short HEAD
+  cd deploy/vm-frontend
+  baru=$(mktemp -d ./site-new.XXXXXX)
+  tar -xzf ~/spa-next.tar.gz -C "$baru"
+  test -s "$baru/index.html"
+  test -s "$baru/signup/__next.signup.__PAGE__.txt"
+  chmod -R a+rX "$baru"
+  cadangan="site-backup-$(date +%s)"
+  if [ -d site ]; then mv site "$cadangan"; echo "$cadangan"; fi
+  mv "$baru" site
+  docker compose up -d --force-recreate web
+  docker compose exec -T web nginx -t
+  docker compose ps
+)
+```
+
+### 3. Verifikasi di VM-frontend dan browser
+
+```bash
+curl -fsS http://localhost/api/health
+curl -fsS http://localhost/signup/__next.signup.__PAGE__.txt | head -c 100
+curl -sS -o /dev/null -w '%{http_code}\n' http://localhost/signup/__hilang.txt
+```
+
+Harapkan database `ok`, data navigasi berupa teks Next.js, dan HTTP 404 untuk berkas yang hilang.
+Di laptop buka beranda, tekan Ctrl+Shift+R, lalu klik **Daftar → Masuk**.
+Sesudah login cek **Dasbor → Rencana → Check-in** dan tanggal sesi dalam WIB.
+Halaman uji load balancing tersedia di `/uji.html`.

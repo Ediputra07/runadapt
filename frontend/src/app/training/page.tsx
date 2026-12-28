@@ -16,6 +16,7 @@ import { StateMessage } from '@/components/ui/StateMessage';
 import { useAuthStore } from '@/store/useAuthStore';
 import { profileService } from '@/services/profile.service';
 import { planService } from '@/services/plan.service';
+import { formatDateId } from '@/lib/date';
 import { parseLaravelApiError } from '@/lib/api';
 import type {
   ExperienceLevel,
@@ -57,19 +58,6 @@ const STATUS_LABELS: Record<PlanSessionStatus, string> = {
   skipped: 'Dilewati',
   adjusted: 'Disesuaikan',
 };
-
-function formatDateId(dateString: string): string {
-  const date = new Date(`${dateString}T00:00:00`);
-  if (Number.isNaN(date.getTime())) {
-    return dateString;
-  }
-  return new Intl.DateTimeFormat('id-ID', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(date);
-}
 
 export default function TrainingPage() {
   const queryClient = useQueryClient();
@@ -309,7 +297,7 @@ export default function TrainingPage() {
                       Rencana {TRACK_LABELS[plan.track]} — {LEVEL_LABELS[plan.level]}
                     </CardTitle>
                     <p className="text-xs text-[#5C6660]">
-                      Mulai {formatDateId(plan.start_date)} · Durasi {plan.weeks} minggu
+                      Mulai {formatDateId(plan.start_date, 'long')} · Durasi {plan.weeks} minggu
                     </p>
                   </div>
                 </div>
@@ -342,7 +330,7 @@ export default function TrainingPage() {
                           </Badge>
                         </div>
                         <p className="text-xs text-[#5C6660]">
-                          {formatDateId(session.scheduled_date)}
+                          {formatDateId(session.scheduled_date, 'long')}
                         </p>
                         <div className="flex flex-wrap items-center gap-3 text-xs text-[#1E2421]">
                           {session.target_distance_km !== null && (

@@ -151,18 +151,20 @@ export default function OnboardingPage() {
     error: profileCheckError,
     refetch: refetchProfile,
   } = useQuery<RunnerProfile | null>({
-    queryKey: ['onboarding-profile-check'],
+    queryKey: ['runner-profile'],
     queryFn: () => profileService.getProfile(),
     retry: false,
     enabled: typeof window !== 'undefined' && !!getToken(),
   })
 
+  // Profil yang baru disimpan belum berarti pembuatan rencana sudah selesai.
+  const previousProfile = isSubmitting || profileSaved ? null : existingProfile
   useEffect(() => {
-    if (existingProfile) {
-      setRunnerProfile(existingProfile)
+    if (previousProfile) {
+      setRunnerProfile(previousProfile)
       router.replace('/dashboard')
     }
-  }, [existingProfile, router, setRunnerProfile])
+  }, [previousProfile, router, setRunnerProfile])
 
   const isRecovery = track === 'recovery'
   const totalDisplaySteps = isRecovery ? 5 : 4
@@ -202,6 +204,13 @@ export default function OnboardingPage() {
     return true
   })()
 
+  const createPlanAndContinue = async () => {
+    const { data } = await planService.createPlan()
+    queryClient.setQueryData(['current-plan'], data)
+    reset()
+    router.replace('/dashboard')
+  }
+
   const handleConfirmSubmit = async () => {
     if (isSubmitting) return
     if (!track || !level || typeof sessions_per_week !== 'number') return
@@ -229,7 +238,6 @@ export default function OnboardingPage() {
       const profileRes = await profileService.updateProfile(payload)
       setRunnerProfile(profileRes.data)
       queryClient.setQueryData(['runner-profile'], profileRes.data)
-      await queryClient.invalidateQueries({ queryKey: ['onboarding-profile-check'] })
       setProfileSaved(true)
 
       // Recovery tanpa izin: jangan panggil POST /api/plans, langsung arahkan ke dashboard
@@ -240,9 +248,7 @@ export default function OnboardingPage() {
       }
 
       try {
-        await planService.createPlan()
-        reset()
-        router.replace('/dashboard')
+        await createPlanAndContinue()
       } catch (err: unknown) {
         const parsedPlanErr = parseLaravelApiError(
           err,
@@ -266,9 +272,7 @@ export default function OnboardingPage() {
     setPlanError('')
     setIsSubmitting(true)
     try {
-      await planService.createPlan()
-      reset()
-      router.replace('/dashboard')
+      await createPlanAndContinue()
     } catch (err: unknown) {
       const parsedPlanErr = parseLaravelApiError(
         err,
@@ -285,7 +289,7 @@ export default function OnboardingPage() {
     router.replace('/dashboard')
   }
 
-  if (checkingProfile || existingProfile) {
+  if (checkingProfile || previousProfile || (profileSaved && !planError)) {
     return (
       <div className="min-h-screen bg-[#F7F8F5] flex flex-col">
         <header className="bg-[#132620] border-b border-[#1F3A31] px-6 h-16 flex items-center justify-between">
@@ -295,7 +299,7 @@ export default function OnboardingPage() {
           <div className="text-center">
             <div className="w-8 h-8 border-2 border-[#132620] border-t-[#A8D63B] rounded-full animate-spin mx-auto mb-3" />
             <p className="text-sm font-medium text-[#132620]">
-              Memeriksa status profil pelari...
+              {profileSaved ? 'Profil tersimpan. Membuka dasbor setelah proses selesai…' : 'Memeriksa status profil pelari…'}
             </p>
           </div>
         </main>
