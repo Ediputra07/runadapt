@@ -1,6 +1,10 @@
 # Status RunAdapt
 
-Terakhir diperbarui: 24 Desember 2026
+Terakhir diperbarui: 29 Desember 2026
+
+## Sedang ditinjau
+- [Skenario adaptasi #14](qa/skenario-adaptasi.md) berisi 18 kasus. Untuk seeder #24, gunakan R1-01, R2-01, R4-01 dan R3-01 sebagai kondisi awal demo.
+- Uji lokal `AdaptationRulesTest` pada 29 Desember lulus 23 kasus dengan 45 pemeriksaan. Perubahan target tersimpan dan respons API masih perlu diuji. Pemilik VM menangani deployment dan uji lab.
 
 ## Selesai (di main)
 - Backend: auth, profil, rencana, lari, check-in, adaptasi R1-R4, dasbor, rate limiter.
