@@ -13,7 +13,7 @@ Terakhir diperbarui: 29 Desember 2026
 ## Belum
 - [ ] Deploy main ke VM-backend, jalankan koleksi "RunAdapt API" di "RunAdapt - VM lab".
 - [ ] Pasang hasil static export di VM-frontend (`deploy/vm-frontend/README.md`).
-- [ ] Frontend: catat lari, lewati sesi, dasbor, adaptasi.
+- [ ] Frontend #21: uji check-in dan adaptasi R1 lewat browser lab. Hubungkan catat lari, lewati sesi, dasbor dan riwayat adaptasi ke API.
 - [ ] Frontend: hapus klaim Strava; ganti placeholder Riwayat dan Progres.
 - [ ] Jihar: skenario uji, sumber angka aturan, SRS diselaraskan.
 - [ ] Alan: dokumen arsitektur dan runbook.

@@ -14,37 +14,29 @@ import { Input } from '@/components/ui/Input'
 import { StateMessage } from '@/components/ui/StateMessage'
 import { parseLaravelApiError } from '@/lib/api'
 import { checkinService } from '@/services/checkin.service'
-import type { DailyCheckin, LaravelPaginatedResponse } from '@/types'
+import type { AdaptationSession, CreateDailyCheckinResponse } from '@/types'
 
-function getLocalTodayString(): string {
-  const now = new Date()
-  const year = now.getFullYear()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
-
-function formatCheckinDate(dateValue: string): string {
-  const datePart = dateValue.slice(0, 10)
-  const parsed = new Date(`${datePart}T00:00:00`)
-  if (Number.isNaN(parsed.getTime())) {
-    return dateValue
-  }
+function formatCheckinDate(value: string): string {
   return new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Jakarta',
     weekday: 'short',
     day: 'numeric',
     month: 'short',
     year: 'numeric',
-  }).format(parsed)
+  }).format(new Date(value))
+}
+
+function sessionTarget(session: AdaptationSession): string {
+  if (session.type === 'rest') return 'Istirahat'
+  const targets = []
+  if (session.target_distance_km != null) {
+    targets.push(`${Number(session.target_distance_km).toLocaleString('id-ID')} km`)
+  }
+  if (session.target_duration_min != null) targets.push(`${session.target_duration_min} menit`)
+  return targets.join(' / ') || 'Tanpa target'
 }
 
 const checkinSchema = z.object({
-  checkin_date: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Format tanggal harus YYYY-MM-DD')
-    .refine((val) => val <= getLocalTodayString(), {
-      message: 'Tanggal check-in tidak boleh melebihi hari ini',
-    }),
   sleep_hours: z
     .number({ message: 'Durasi tidur harus berupa angka' })
     .min(0, 'Durasi tidur minimal 0 jam')
@@ -63,7 +55,7 @@ const checkinSchema = z.object({
     .number({ message: 'Waktu tersedia harus berupa angka' })
     .int('Waktu tersedia harus bilangan bulat')
     .min(0, 'Waktu tersedia minimal 0 menit')
-    .max(1440, 'Waktu tersedia maksimal 1440 menit'),
+    .max(600, 'Waktu tersedia maksimal 600 menit'),
 })
 
 type CheckinFormData = z.infer<typeof checkinSchema>
@@ -72,20 +64,25 @@ export default function CheckinPage() {
   const queryClient = useQueryClient()
   const [page, setPage] = useState(1)
   const [submitError, setSubmitError] = useState<string | null>(null)
-  const [submitSuccess, setSubmitSuccess] = useState<string | null>(null)
-
-  const todayStr = getLocalTodayString()
+  const [saved, setSaved] = useState<CreateDailyCheckinResponse | null>(null)
+  const todayQuery = useQuery({
+    queryKey: ['checkins', 'today'],
+    queryFn: checkinService.getToday,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    retry: 1,
+  })
+  const today = todayQuery.data
+  const adaptation = today && saved?.data.id === today.id ? saved.adaptation : null
 
   const {
     register,
     handleSubmit,
     setError,
-    reset,
     formState: { errors, isSubmitting },
   } = useForm<CheckinFormData>({
     resolver: zodResolver(checkinSchema),
     defaultValues: {
-      checkin_date: todayStr,
       sleep_hours: 7,
       fatigue: 2,
       pain: 0,
@@ -93,7 +90,7 @@ export default function CheckinPage() {
     },
   })
 
-  const checkinsQuery = useQuery<LaravelPaginatedResponse<DailyCheckin>>({
+  const checkinsQuery = useQuery({
     queryKey: ['checkins', page],
     queryFn: () => checkinService.getCheckins(page),
     retry: 1,
@@ -101,27 +98,16 @@ export default function CheckinPage() {
 
   const onSubmit = async (data: CheckinFormData) => {
     setSubmitError(null)
-    setSubmitSuccess(null)
 
     try {
-      const response = await checkinService.createCheckin({
-        checkin_date: data.checkin_date,
-        sleep_hours: data.sleep_hours,
-        fatigue: data.fatigue,
-        pain: data.pain,
-        available_minutes: data.available_minutes,
-      })
-
-      setSubmitSuccess(response.message || 'Daily Check-in berhasil disimpan.')
-      reset({
-        checkin_date: getLocalTodayString(),
-        sleep_hours: 7,
-        fatigue: 2,
-        pain: 0,
-        available_minutes: 45,
-      })
+      const response = await checkinService.createCheckin(data)
+      setSaved(response)
+      queryClient.setQueryData(['checkins', 'today'], response.data)
       setPage(1)
-      await queryClient.invalidateQueries({ queryKey: ['checkins'] })
+      void queryClient.invalidateQueries({ queryKey: ['checkins'] })
+      if (response.adaptation) {
+        void queryClient.invalidateQueries({ queryKey: ['current-plan'] })
+      }
     } catch (err: unknown) {
       const parsed = parseLaravelApiError(
         err,
@@ -129,7 +115,6 @@ export default function CheckinPage() {
       )
 
       const fieldMap: Array<keyof CheckinFormData> = [
-        'checkin_date',
         'sleep_hours',
         'fatigue',
         'pain',
@@ -142,6 +127,9 @@ export default function CheckinPage() {
         }
       }
 
+      if (parsed.status === 422 && !Object.keys(parsed.fieldErrors).length) {
+        void queryClient.invalidateQueries({ queryKey: ['checkins'] })
+      }
       setSubmitError(parsed.message)
     }
   }
@@ -165,9 +153,9 @@ export default function CheckinPage() {
                     <ClipboardCheck className="h-4 w-4" />
                   </div>
                   <div>
-                    <CardTitle className="text-base">Isi Check-in Harian</CardTitle>
+                    <CardTitle className="text-base">{today ? 'Check-in Hari Ini' : 'Isi Check-in Harian'}</CardTitle>
                     <p className="text-xs text-[#5C6660]">
-                      Satu entri per tanggal untuk setiap akun
+                      Kondisi hari ini bisa dicatat sekali sehari.
                     </p>
                   </div>
                 </div>
@@ -176,82 +164,111 @@ export default function CheckinPage() {
             </CardHeader>
 
             <CardContent className="pt-5">
-              {submitSuccess && (
-                <div className="mb-4 flex items-start gap-2.5 rounded-sm border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-xs text-emerald-800">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>{submitSuccess}</span>
+              {today ? (
+                <div role="status" className="space-y-4 text-sm text-[#132620]">
+                  <div className="flex items-start gap-2 text-emerald-800">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{saved?.data.id === today.id ? saved.message : 'Check-in hari ini sudah diisi.'}</span>
+                  </div>
+                  <dl className="grid grid-cols-2 gap-3 text-sm">
+                    <div><dt>Durasi tidur</dt><dd className="font-semibold">{today.sleep_hours} jam</dd></div>
+                    <div><dt>Kelelahan</dt><dd className="font-semibold">{today.fatigue} / 5</dd></div>
+                    <div><dt>Nyeri</dt><dd className="font-semibold">{today.pain} / 10</dd></div>
+                    <div><dt>Waktu tersedia</dt><dd className="font-semibold">{today.available_minutes} menit</dd></div>
+                  </dl>
+                  {today.pain >= 4 && (
+                    <p className="rounded-sm bg-amber-50 p-3 text-amber-900">
+                      RunAdapt bukan alat medis. Konsultasikan nyeri yang berlanjut ke tenaga kesehatan.
+                    </p>
+                  )}
+                  {adaptation && (
+                    <div className="space-y-2 rounded-sm bg-[#F7F8F5] p-3">
+                      <h3 className="font-semibold">Rencana latihan disesuaikan · {adaptation.rule_code}</h3>
+                      <p>{adaptation.reason}</p>
+                      {adaptation.after.map((session) => {
+                        const previous = adaptation.before.find((s) => s.id === session.id)
+                        return (
+                          <p key={session.id} className="text-xs">
+                            {formatCheckinDate(session.scheduled_date)}{' · '}
+                            {previous && <>{sessionTarget(previous)} → </>}
+                            <strong>{sessionTarget(session)}</strong>
+                          </p>
+                        )
+                      })}
+                    </div>
+                  )}
                 </div>
+              ) : todayQuery.isPending ? (
+                <p role="status">Memeriksa check-in hari ini…</p>
+              ) : todayQuery.isError ? (
+                <StateMessage
+                  variant="error"
+                  title="Status check-in belum tersedia"
+                  description={parseLaravelApiError(todayQuery.error, 'Gagal memuat check-in hari ini.').message}
+                  onRetry={() => void todayQuery.refetch()}
+                />
+              ) : (
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+                  {submitError && (
+                    <div role="alert" className="rounded-sm border border-red-200 bg-red-50 px-3.5 py-3 text-xs text-red-700">
+                      {submitError}
+                    </div>
+                  )}
+                  <Input
+                    {...register('sleep_hours', { valueAsNumber: true })}
+                    type="number"
+                    step="0.5"
+                    min={0}
+                    max={24}
+                    label="Durasi Tidur (jam)"
+                    hint="Rentang 0 – 24 jam"
+                    error={errors.sleep_hours?.message}
+                  />
+
+                  <Input
+                    {...register('fatigue', { valueAsNumber: true })}
+                    type="number"
+                    step={1}
+                    min={1}
+                    max={5}
+                    label="Tingkat Kelelahan (1–5)"
+                    hint="1 = sangat bugar, 5 = sangat lelah"
+                    error={errors.fatigue?.message}
+                  />
+
+                  <Input
+                    {...register('pain', { valueAsNumber: true })}
+                    type="number"
+                    step={1}
+                    min={0}
+                    max={10}
+                    label="Tingkat Nyeri (0–10)"
+                    hint="0 = tidak nyeri, 10 = nyeri berat"
+                    error={errors.pain?.message}
+                  />
+
+                  <Input
+                    {...register('available_minutes', { valueAsNumber: true })}
+                    type="number"
+                    step={1}
+                    min={0}
+                    max={600}
+                    label="Waktu Tersedia (menit)"
+                    hint="Rentang 0 – 600 menit"
+                    error={errors.available_minutes?.message}
+                  />
+
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    fullWidth
+                    isLoading={isSubmitting}
+                    disabled={isSubmitting}
+                  >
+                    Simpan Check-in
+                  </Button>
+                </form>
               )}
-
-              {submitError && (
-                <div className="mb-4 rounded-sm border border-red-200 bg-red-50 px-3.5 py-3 text-xs text-red-700">
-                  {submitError}
-                </div>
-              )}
-
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-                <Input
-                  {...register('checkin_date')}
-                  type="date"
-                  max={todayStr}
-                  label="Tanggal Check-in"
-                  error={errors.checkin_date?.message}
-                />
-
-                <Input
-                  {...register('sleep_hours', { valueAsNumber: true })}
-                  type="number"
-                  step="0.5"
-                  min={0}
-                  max={24}
-                  label="Durasi Tidur (jam)"
-                  hint="Rentang 0 – 24 jam"
-                  error={errors.sleep_hours?.message}
-                />
-
-                <Input
-                  {...register('fatigue', { valueAsNumber: true })}
-                  type="number"
-                  step={1}
-                  min={1}
-                  max={5}
-                  label="Tingkat Kelelahan (1–5)"
-                  hint="1 = sangat bugar, 5 = sangat lelah"
-                  error={errors.fatigue?.message}
-                />
-
-                <Input
-                  {...register('pain', { valueAsNumber: true })}
-                  type="number"
-                  step={1}
-                  min={0}
-                  max={10}
-                  label="Tingkat Nyeri (0–10)"
-                  hint="0 = tidak nyeri, 10 = nyeri berat"
-                  error={errors.pain?.message}
-                />
-
-                <Input
-                  {...register('available_minutes', { valueAsNumber: true })}
-                  type="number"
-                  step={5}
-                  min={0}
-                  max={1440}
-                  label="Waktu Tersedia (menit)"
-                  hint="Rentang 0 – 1440 menit"
-                  error={errors.available_minutes?.message}
-                />
-
-                <Button
-                  type="submit"
-                  variant="primary"
-                  fullWidth
-                  isLoading={isSubmitting}
-                  disabled={isSubmitting}
-                >
-                  Simpan Check-in
-                </Button>
-              </form>
             </CardContent>
           </Card>
         </div>
@@ -316,9 +333,7 @@ export default function CheckinPage() {
                           <span className="text-sm font-semibold text-[#132620]">
                             {formatCheckinDate(item.checkin_date)}
                           </span>
-                          <Badge variant="neutral">
-                            {item.checkin_date.slice(0, 10)}
-                          </Badge>
+                          {item.id === today?.id && <Badge variant="neutral">Hari ini</Badge>}
                         </div>
 
                         <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">

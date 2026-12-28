@@ -6,7 +6,7 @@ export type RunningPath = 'kompetisi' | 'health' | 'recovery'
 
 export type ExperienceLevel = 'pemula' | 'menengah' | 'lanjut'
 
-export type AdaptationAction = 'naik' | 'tahan' | 'deload' | 'regresi'
+export type AdaptationAction = 'rest' | 'deload' | 'hold' | 'progress'
 
 export type ActivitySource = 'strava' | 'manual'
 
@@ -90,7 +90,6 @@ export interface DailyCheckin {
 }
 
 export interface CreateDailyCheckinPayload {
-  checkin_date: string
   sleep_hours: number
   fatigue: number
   pain: number
@@ -116,6 +115,7 @@ export interface CreateDailyCheckinResponse {
   status: 'success'
   message: string
   data: DailyCheckin
+  adaptation: AdaptationEvent | null
 }
 
 export interface DailyCheckinListResponse {
@@ -124,9 +124,8 @@ export interface DailyCheckinListResponse {
   data: LaravelPaginatedResponse<DailyCheckin>
 }
 
-export interface DailyCheckinShowResponse {
-  status: 'success'
-  data: DailyCheckin
+export interface TodayCheckinResponse {
+  data: DailyCheckin | null
 }
 
 export interface ManualRunPayload {
@@ -137,10 +136,17 @@ export interface ManualRunPayload {
   notes?: string
 }
 
+export type AdaptationSession = Pick<
+  PlanSession,
+  'id' | 'scheduled_date' | 'type' | 'target_distance_km' | 'target_duration_min' | 'intensity'
+>
+
 export interface AdaptationEvent {
-  id: string
-  date: string
+  id: number
+  rule_code: 'R1' | 'R2' | 'R3' | 'R4'
   action: AdaptationAction
   reason: string
-  triggeredBy: 'checkin' | 'activity_sync' | 'admin_recompute'
+  before: AdaptationSession[]
+  after: AdaptationSession[]
+  created_at: string
 }

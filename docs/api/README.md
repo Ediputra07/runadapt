@@ -120,11 +120,14 @@ Riwayat lari terbaru (maks 100). **200** `{"data":[...]}`
 
 Sesi yang dikaitkan berubah menjadi `done`. **201** `{"data":{...},"adaptation":...}`. **422** bila sesi bukan milik pengguna atau sudah tercatat selesai.
 
+### GET /api/checkins 🔒
+Riwayat milik pengguna aktif, terbaru dahulu. Gunakan `?page=2` untuk halaman berikutnya. **200** mengembalikan paginasi Laravel berisi 15 entri per halaman. Baca daftar di `data.data`, nomor halaman di `data.current_page` dan jumlah halaman di `data.last_page`.
+
 ### GET /api/checkins/today 🔒
 **200** `{"data": check-in}` atau `{"data": null}`.
 
 ### POST /api/checkins 🔒
-Sekali per hari.
+Sekali per hari. Server menentukan tanggal hari ini. Kirim empat field di bawah. Untuk mengecek apakah pengguna sudah mengisi, gunakan `GET /api/checkins/today`.
 
 | Field | Aturan |
 |---|---|
