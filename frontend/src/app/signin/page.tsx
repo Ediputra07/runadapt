@@ -52,9 +52,9 @@ export default function SignInPage() {
       setRunnerProfile(profile)
 
       if (profile) {
-        router.push('/dashboard')
+        router.replace('/training')
       } else {
-        router.push('/onboarding')
+        router.replace('/onboarding')
       }
     } catch (err: unknown) {
       const parsed = parseLaravelApiError(err, 'Gagal masuk. Periksa kembali email dan kata sandi kamu.')
@@ -85,7 +85,7 @@ export default function SignInPage() {
             <span className="text-[#A8D63B]">Berlari Lebih Terarah.&rdquo;</span>
           </blockquote>
           <p className="text-[#C8D3CE] text-sm leading-relaxed max-w-sm">
-            Pelatih lari adaptif berbasis aturan. Rencana latihan personal, integrasi Strava,
+            Pelatih lari adaptif berbasis aturan. Rencana latihan personal, pencatatan lari,
             Daily Check-in, dan evaluasi progres dalam satu tempat.
           </p>
         </div>

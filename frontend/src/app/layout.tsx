@@ -6,7 +6,7 @@ import { AuthGuard } from '@/providers/AuthGuard'
 export const metadata: Metadata = {
   title: 'RunAdapt – Pelatih Lari Adaptif Berbasis Web',
   description:
-    'Sistem pelatih lari adaptif berbasis aturan yang menyusun program latihan sesuai tujuan dan menyesuaikannya berdasarkan aktivitas Strava serta check-in harian.',
+    'Sistem pelatih lari adaptif berbasis aturan yang menyusun program latihan sesuai tujuan dan menyesuaikannya berdasarkan aktivitas lari serta check-in harian.',
 }
 
 export default function RootLayout({

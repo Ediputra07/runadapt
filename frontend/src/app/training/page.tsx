@@ -16,13 +16,13 @@ import { StateMessage } from '@/components/ui/StateMessage';
 import { useAuthStore } from '@/store/useAuthStore';
 import { profileService } from '@/services/profile.service';
 import { planService } from '@/services/plan.service';
-import { formatDateId } from '@/lib/date';
+import { SessionActions } from '@/components/SessionActions';
+import { groupByPlanWeek, SESSION_TYPE_LABELS, STATUS_LABELS } from '@/lib/sessions';
+import { dateInJakarta, formatDateId } from '@/lib/date';
 import { parseLaravelApiError } from '@/lib/api';
 import type {
   ExperienceLevel,
   PlanSessionIntensity,
-  PlanSessionStatus,
-  PlanSessionType,
   RunningPath,
 } from '@/types';
 
@@ -38,25 +38,10 @@ const LEVEL_LABELS: Record<ExperienceLevel, string> = {
   lanjut: 'Lanjutan',
 };
 
-const SESSION_TYPE_LABELS: Record<PlanSessionType, string> = {
-  easy: 'Easy Run',
-  interval: 'Interval',
-  long: 'Long Run',
-  recovery: 'Recovery Run',
-  rest: 'Istirahat',
-};
-
 const INTENSITY_LABELS: Record<PlanSessionIntensity, string> = {
   low: 'Rendah',
   moderate: 'Sedang',
   high: 'Tinggi',
-};
-
-const STATUS_LABELS: Record<PlanSessionStatus, string> = {
-  planned: 'Terjadwal',
-  done: 'Selesai',
-  skipped: 'Dilewati',
-  adjusted: 'Disesuaikan',
 };
 
 export default function TrainingPage() {
@@ -103,6 +88,7 @@ export default function TrainingPage() {
     try {
       await planService.createPlan();
       await queryClient.invalidateQueries({ queryKey: ['current-plan'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     } catch (error) {
       const parsed = parseLaravelApiError(
         error,
@@ -234,6 +220,7 @@ export default function TrainingPage() {
   }
 
   const plan = planQuery.data;
+  const today = dateInJakarta(new Date());
 
   return (
     <AppShell
@@ -314,51 +301,59 @@ export default function TrainingPage() {
                   description="Rencana aktif sudah dibuat, tetapi belum ada sesi terjadwal yang tercatat."
                 />
               ) : (
-                <div className="divide-y divide-[#E6EAE4] rounded-lg border border-[#E6EAE4]">
-                  {plan.sessions.map((session) => (
-                    <div
-                      key={session.id}
-                      className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-semibold text-[#132620]">
-                            {SESSION_TYPE_LABELS[session.type]}
-                          </span>
-                          <Badge variant="neutral">
-                            Intensitas {INTENSITY_LABELS[session.intensity]}
-                          </Badge>
-                        </div>
-                        <p className="text-xs text-[#5C6660]">
-                          {formatDateId(session.scheduled_date, 'long')}
-                        </p>
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-[#1E2421]">
-                          {session.target_distance_km !== null && (
-                            <span>Target jarak: {session.target_distance_km} km</span>
-                          )}
-                          {session.target_duration_min !== null && (
-                            <span>Target durasi: {session.target_duration_min} menit</span>
-                          )}
-                        </div>
-                      </div>
-                      <div className="flex items-center">
-                        <Badge
-                          variant={
-                            session.status === 'done'
-                              ? 'success'
-                              : session.status === 'adjusted'
-                              ? 'info'
-                              : session.status === 'skipped'
-                              ? 'warning'
-                              : 'neutral'
-                          }
+                groupByPlanWeek(plan.start_date, plan.sessions).map(([week, sessions]) => (
+                  <section key={week} className="mb-6 last:mb-0">
+                    <h2 className="mb-2 font-semibold">Minggu {week}</h2>
+                    <div className="divide-y divide-[#E6EAE4] rounded-lg border border-[#E6EAE4]">
+                      {sessions.map((session) => (
+                        <div
+                          key={session.id}
+                          aria-current={dateInJakarta(session.scheduled_date) === today ? 'date' : undefined}
+                          className="flex flex-col gap-3 px-4 py-4 aria-[current=date]:bg-[#F2F8E3] lg:flex-row lg:items-center lg:justify-between"
                         >
-                          {STATUS_LABELS[session.status]}
-                        </Badge>
-                      </div>
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-sm font-semibold text-[#132620]">
+                                {SESSION_TYPE_LABELS[session.type]}
+                              </span>
+                              <Badge variant="neutral">
+                                Intensitas {INTENSITY_LABELS[session.intensity]}
+                              </Badge>
+                            </div>
+                            <p className="text-xs text-[#5C6660]">
+                              {dateInJakarta(session.scheduled_date) === today && <strong>Hari ini · </strong>}
+                              {formatDateId(session.scheduled_date, 'long')}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-3 text-xs text-[#1E2421]">
+                              {session.target_distance_km !== null && (
+                                <span>Target jarak: {session.target_distance_km} km</span>
+                              )}
+                              {session.target_duration_min !== null && (
+                                <span>Target durasi: {session.target_duration_min} menit</span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex flex-col items-start gap-2">
+                            <SessionActions session={session} />
+                            <Badge
+                              variant={
+                                session.status === 'done'
+                                  ? 'success'
+                                  : session.status === 'adjusted'
+                                  ? 'info'
+                                  : session.status === 'skipped'
+                                  ? 'warning'
+                                  : 'neutral'
+                              }
+                            >
+                              {STATUS_LABELS[session.status]}
+                            </Badge>
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
+                  </section>
+                ))
               )}
             </CardContent>
           </Card>

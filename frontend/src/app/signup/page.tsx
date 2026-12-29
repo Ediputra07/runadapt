@@ -109,7 +109,7 @@ export default function SignUpPage() {
           <ul className="flex flex-col gap-3">
             {[
               'Rencana latihan personal sesuai jalur tujuan',
-              'Sinkronisasi aktivitas dari Strava & input manual',
+              'Catat lari dari rencana atau secara mandiri',
               'Daily Check-in kondisi fisik harian',
               'Adaptasi beban berbasis aturan yang transparan',
             ].map((item) => (

@@ -207,8 +207,9 @@ export default function OnboardingPage() {
   const createPlanAndContinue = async () => {
     const { data } = await planService.createPlan()
     queryClient.setQueryData(['current-plan'], data)
+    void queryClient.invalidateQueries({ queryKey: ['dashboard'] })
     reset()
-    router.replace('/dashboard')
+    router.replace('/training')
   }
 
   const handleConfirmSubmit = async () => {

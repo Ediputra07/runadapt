@@ -50,10 +50,10 @@ const features = [
   },
   {
     icon: Activity,
-    tag: 'Integrasi Utama',
-    title: 'Strava Integration',
+    tag: 'Aktivitas',
+    title: 'Riwayat Lari',
     description:
-      'Sinkronisasi data aktivitas lari dari akun Strava pengguna setelah otorisasi diberikan, termasuk dukungan sinkronisasi manual.',
+      'Lihat kembali tanggal, jarak, durasi, dan tingkat usaha setiap sesi yang tersimpan.',
   },
   {
     icon: ClipboardCheck,
@@ -74,14 +74,14 @@ const features = [
     tag: 'Analitik Progres',
     title: 'Progress Monitoring',
     description:
-      'Pemantauan ringkasan sesi, tren latihan, dan tingkat kepatuhan terhadap rencana mingguan dalam satu dasbor terstruktur.',
+      'Pemantauan ringkasan sesi, adaptasi, dan tingkat kepatuhan terhadap rencana mingguan dalam satu dasbor terstruktur.',
   },
   {
     icon: PenLine,
-    tag: 'Pencatatan Alternatif',
-    title: 'Manual Activity Entry',
+    tag: 'Aktivitas Lari',
+    title: 'Catat Lari',
     description:
-      'Pencatatan sesi lari secara manual (jarak, durasi, dan RPE) sebagai cadangan apabila Strava sedang tidak digunakan.',
+      'Catat jarak, durasi, dan tingkat usaha (RPE) untuk sesi terjadwal atau lari mandiri.',
   },
 ]
 
@@ -98,8 +98,8 @@ const workflowSteps = [
   },
   {
     step: '03',
-    title: 'Hubungkan Strava atau gunakan pencatatan manual',
-    description: 'Tarik aktivitas lari dari Strava sebagai sumber utama atau catat sesi secara manual.',
+    title: 'Catat hasil lari',
+    description: 'Isi jarak, durasi, dan tingkat usaha setelah berlari.',
   },
   {
     step: '04',
@@ -206,7 +206,7 @@ export default function LandingPage() {
                       1. Input Aktivitas
                     </p>
                     <p className="text-sm font-semibold text-white">
-                      Integrasi Strava &amp; Pencatatan Manual
+                      Catat sesi lari dan pantau progres
                     </p>
                     <p className="text-xs text-[#A3B3AC] mt-1">
                       Data jarak, durasi, dan RPE sesi lari menjadi dasar evaluasi beban latihan.
@@ -258,9 +258,9 @@ export default function LandingPage() {
               </h2>
               <p className="text-sm sm:text-base text-[#646E69] leading-relaxed mb-6">
                 RunAdapt dirancang untuk menjembatani rencana latihan lari dengan kondisi fisik
-                nyata sehari-hari. Alih-alih memaksakan jadwal yang kaku, sistem menggabungkan data
-                aktivitas Strava atau input manual dengan Daily Check-in untuk menyesuaikan intensitas
-                secara berbasis aturan.
+                sehari-hari. Sistem menggabungkan
+                catatan lari dengan Daily Check-in untuk menyesuaikan intensitas
+                latihan berdasarkan aturan.
               </p>
               <div className="p-4 bg-[#F7F8F5] border border-[#E4E7E2] rounded-sm flex items-start gap-3">
                 <ShieldAlert size={18} className="text-[#132620] shrink-0 mt-0.5" />
@@ -441,7 +441,7 @@ export default function LandingPage() {
           <div className="md:col-span-5">
             <BrandLogo href="#beranda" theme="light" size="md" />
             <p className="text-sm text-[#646E69] mt-3 max-w-sm leading-relaxed">
-              Sistem pelatih lari adaptif berbasis web dengan integrasi Strava, pencatatan manual,
+              Sistem pelatih lari adaptif berbasis web dengan pencatatan lari manual,
               Daily Check-in, dan mesin adaptasi berbasis aturan.
             </p>
           </div>
@@ -480,7 +480,7 @@ export default function LandingPage() {
             </p>
             <ul className="flex flex-col gap-2 text-sm text-[#646E69]">
               <li>Jalur Tujuan: Kompetisi, Health, Recovery</li>
-              <li>Sumber Aktivitas: Strava &amp; Input Manual</li>
+              <li>Sumber Aktivitas: Catatan lari manual</li>
               <li>Catatan: Bukan perangkat medis atau diagnosis klinis</li>
             </ul>
           </div>

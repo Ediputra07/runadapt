@@ -69,14 +69,6 @@ export interface ApiErrorResponse {
   errors?: Record<string, string[]>
 }
 
-export interface StravaStatus {
-  connected: boolean
-  athleteId?: string
-  lastSyncAt?: string | null
-  lastSyncStatus?: 'success' | 'error' | 'pending' | null
-  lastErrorCode?: string | null
-}
-
 export interface DailyCheckin {
   id: number
   user_id: number
@@ -129,11 +121,26 @@ export interface TodayCheckinResponse {
 }
 
 export interface ManualRunPayload {
-  date: string
-  distanceKm: number
-  durationSeconds: number
+  run_date: string
+  distance_km: number
+  duration_min: number
   rpe: number // 1-10
-  notes?: string
+  plan_session_id?: number
+}
+
+export interface RunLog extends Omit<ManualRunPayload, 'distance_km' | 'plan_session_id'> {
+  id: number
+  distance_km: string | number
+  plan_session_id: number | null
+}
+
+export interface DashboardSummary {
+  week: number | null
+  weeks_total: number | null
+  sessions_this_week: PlanSession[]
+  compliance_percent: number | null
+  checkin_today: boolean
+  last_adaptation: AdaptationEvent | null
 }
 
 export type AdaptationSession = Pick<
