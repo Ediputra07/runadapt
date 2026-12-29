@@ -12,13 +12,13 @@ export default function HistoryPage() {
   const query = useQuery({ queryKey: ['runs'], queryFn: activityService.runs })
   return (
     <AppShell title="Aktivitas Lari" subtitle="Catat hasil lari dari rencana atau latihan mandiri.">
-      <div className="space-y-6">
+      <div className="activity-layout space-y-6">
         <Card className="space-y-4">
-          <h2 className="font-bold">Catat lari</h2>
+          <h2 className="text-lg font-extrabold tracking-tight">Catat lari</h2>
           <SessionActions />
         </Card>
         <Card className="space-y-4">
-          <h2 className="font-bold">Riwayat lari</h2>
+          <h2 className="text-lg font-extrabold tracking-tight">Riwayat lari</h2>
           {query.isPending ? (
             <p role="status">Memuat riwayat...</p>
           ) : query.isError ? (

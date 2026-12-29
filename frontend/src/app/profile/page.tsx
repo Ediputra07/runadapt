@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { AppSidebar } from '@/components/layout/AppSidebar'
+import { AppShell } from '@/components/layout/AppShell'
 import {
   User,
   Trophy,
@@ -181,19 +181,8 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F7F8F5]">
-      <AppSidebar />
-      <main className="flex-1 lg:ml-64 pt-14 lg:pt-0 pb-24 lg:pb-12">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
-          <div className="mb-8">
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#132620]">
-              Profil &amp; Pengaturan
-            </h1>
-            <p className="text-sm text-[#646E69] mt-1">
-              Informasi akun dan jalur latihan RunAdapt kamu.
-            </p>
-          </div>
-
+    <AppShell title="Profil &amp; Pengaturan" subtitle="Informasi akun dan jalur latihan RunAdapt kamu.">
+        <div className="max-w-3xl mx-auto">
           {loading && (
             <div className="animate-pulse flex flex-col gap-4">
               {[1, 2, 3].map((i) => (
@@ -476,14 +465,13 @@ export default function ProfilePage() {
             </div>
           )}
         </div>
-      </main>
-    </div>
+    </AppShell>
   )
 }
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-4">
+    <div className="flex flex-wrap items-center justify-between gap-2 [overflow-wrap:anywhere]">
       <span className="text-xs sm:text-sm text-[#646E69]">{label}</span>
       <span className="text-xs sm:text-sm font-medium text-[#181D1B] text-right">{value}</span>
     </div>

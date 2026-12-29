@@ -14,39 +14,23 @@ const sizeMap = {
   lg: 'text-2xl',
 }
 
-/**
- * Placeholder wordmark untuk identitas RunAdapt hingga aset logo final tersedia.
- */
+
 export function BrandLogo({
   href = '/',
   theme = 'light',
   size = 'md',
   className,
 }: BrandLogoProps) {
-  const content = (
-    <span className={cn('inline-flex items-center gap-2 font-extrabold tracking-tight', sizeMap[size], className)}>
-      <span
-        aria-hidden="true"
-        className={cn(
-          'inline-flex h-6 w-6 items-center justify-center rounded-sm text-xs font-black',
-          theme === 'dark'
-            ? 'bg-[#A8D63B] text-[#132620]'
-            : 'bg-[#132620] text-[#A8D63B]'
-        )}
-      >
-        R
-      </span>
-      <span className={theme === 'dark' ? 'text-white' : 'text-[#132620]'}>
-        Run<span className={theme === 'dark' ? 'text-[#A8D63B]' : 'text-[#5C7A1B]'}>Adapt</span>
-      </span>
-    </span>
-  )
-
-  if (!href) return content
-
   return (
-    <Link href={href} className="inline-flex items-center focus:outline-none">
-      {content}
+    <Link
+      href={href}
+      className={cn('brand-lockup', sizeMap[size], theme === 'dark' && 'brand-inverse', className)}
+      aria-label="RunAdapt"
+    >
+      <svg width="37" height="32" viewBox="0 0 37 32" fill="currentColor" aria-hidden="true">
+        <path d="M0 26 9 8h6L6 26zm9 0L21 2h7L16 26zm10 0 7-14 9 14h-8l-1-3-1.5 3z" />
+      </svg>
+      <span>Run<span>Adapt</span></span>
     </Link>
   )
 }

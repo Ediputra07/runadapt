@@ -10,8 +10,8 @@ export function Card({ children, padded = true, className, ...props }: CardProps
   return (
     <div
       className={cn(
-        'bg-white border border-[#E4E7E2] rounded-sm',
-        padded && 'p-5 sm:p-6',
+        'bg-surface border border-border rounded-2xl shadow-[0_2px_5px_rgba(16,42,33,0.035)] min-w-0',
+        padded && 'p-4 sm:p-6',
         className
       )}
       {...props}
@@ -23,7 +23,7 @@ export function Card({ children, padded = true, className, ...props }: CardProps
 
 export function CardHeader({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn('px-5 py-4 border-b border-[#E4E7E2] flex items-center justify-between gap-4', className)}>
+    <div className={cn('px-4 sm:px-6 py-4 border-b border-border flex flex-wrap items-center justify-between gap-3', className)}>
       {children}
     </div>
   )
@@ -31,12 +31,12 @@ export function CardHeader({ children, className }: { children: React.ReactNode;
 
 export function CardTitle({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <h2 className={cn('text-sm font-bold tracking-tight text-[#132620]', className)}>
+    <h2 className={cn('text-lg font-extrabold leading-snug tracking-tight text-primary', className)}>
       {children}
     </h2>
   )
 }
 
 export function CardContent({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn('p-5 sm:p-6', className)}>{children}</div>
+  return <div className={cn('p-4 sm:p-6', className)}>{children}</div>
 }

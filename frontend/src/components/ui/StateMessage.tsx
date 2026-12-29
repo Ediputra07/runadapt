@@ -22,12 +22,13 @@ export function StateMessage({
 
   return (
     <div
-      className={`border rounded-sm bg-white px-6 py-10 text-center ${
+      role={isError ? 'alert' : 'status'}
+      className={`border rounded-xl bg-white px-5 py-8 text-center ${
         isError ? 'border-red-200' : 'border-[#E4E7E2]'
       }`}
     >
       <div
-        className={`w-10 h-10 rounded-sm mx-auto mb-3 flex items-center justify-center ${
+        className={`w-10 h-10 rounded-xl mx-auto mb-3 flex items-center justify-center ${
           isError ? 'bg-red-50 text-[#B91C1C]' : 'bg-[#F7F8F5] text-[#646E69]'
         }`}
       >
