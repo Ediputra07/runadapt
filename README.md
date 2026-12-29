@@ -43,22 +43,9 @@ Dari ketentuan dosen. Dicentang setelah ada bukti pengujian.
 
 ## Arsitektur
 
-```
-Pengguna ──HTTPS──▶ Frontend SPA (hosting statis)
-                        │
-                        ▼ HTTPS / REST
-              ┌─ VM Backend ─────────────────┐
-              │  Reverse proxy (Nginx)       │
-              │     ├── app1 (container)     │
-              │     └── app2 (container)     │
-              └──────────────┬───────────────┘
-                             │ jaringan privat / firewall
-              ┌─ VM Database ┴───────────────┐
-              │  PostgreSQL (container)      │
-              └──────────────────────────────┘
-```
+Browser menjalankan SPA Next.js dari Nginx di VM-frontend. Permintaan `/api/` diteruskan melalui jaringan host-only ke Nginx di VM-backend. Load balancer membagi permintaan ke dua container Laravel yang memakai PostgreSQL di Supabase.
 
-Rancangan sementara. Detail ada di `docs/`.
+[Diagram dan konfigurasi deployment](docs/deploy/arsitektur.md) ? [Panduan operasi lab](docs/deploy/runbook.md)
 
 ## Struktur repository
 
