@@ -14,18 +14,10 @@ import { Input } from '@/components/ui/Input'
 import { StateMessage } from '@/components/ui/StateMessage'
 import { parseLaravelApiError } from '@/lib/api'
 import { formatDateId } from '@/lib/date'
+import { AdaptationNotice } from '@/components/AdaptationNotice'
 import { checkinService } from '@/services/checkin.service'
-import type { AdaptationSession, CreateDailyCheckinResponse } from '@/types'
+import type { CreateDailyCheckinResponse } from '@/types'
 
-function sessionTarget(session: AdaptationSession): string {
-  if (session.type === 'rest') return 'Istirahat'
-  const targets = []
-  if (session.target_distance_km != null) {
-    targets.push(`${Number(session.target_distance_km).toLocaleString('id-ID')} km`)
-  }
-  if (session.target_duration_min != null) targets.push(`${session.target_duration_min} menit`)
-  return targets.join(' / ') || 'Tanpa target'
-}
 
 const checkinSchema = z.object({
   sleep_hours: z
@@ -96,7 +88,9 @@ export default function CheckinPage() {
       queryClient.setQueryData(['checkins', 'today'], response.data)
       setPage(1)
       void queryClient.invalidateQueries({ queryKey: ['checkins'] })
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] })
       if (response.adaptation) {
+        void queryClient.invalidateQueries({ queryKey: ['adaptations'] })
         void queryClient.invalidateQueries({ queryKey: ['current-plan'] })
       }
     } catch (err: unknown) {
@@ -172,22 +166,7 @@ export default function CheckinPage() {
                       RunAdapt bukan alat medis. Konsultasikan nyeri yang berlanjut ke tenaga kesehatan.
                     </p>
                   )}
-                  {adaptation && (
-                    <div className="space-y-2 rounded-sm bg-[#F7F8F5] p-3">
-                      <h3 className="font-semibold">Rencana latihan disesuaikan · {adaptation.rule_code}</h3>
-                      <p>{adaptation.reason}</p>
-                      {adaptation.after.map((session) => {
-                        const previous = adaptation.before.find((s) => s.id === session.id)
-                        return (
-                          <p key={session.id} className="text-xs">
-                            {formatDateId(session.scheduled_date)}{' · '}
-                            {previous && <>{sessionTarget(previous)} → </>}
-                            <strong>{sessionTarget(session)}</strong>
-                          </p>
-                        )
-                      })}
-                    </div>
-                  )}
+                  {adaptation && <AdaptationNotice adaptation={adaptation} />}
                 </div>
               ) : todayQuery.isPending ? (
                 <p role="status">Memeriksa check-in hari ini…</p>

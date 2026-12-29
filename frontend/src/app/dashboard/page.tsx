@@ -4,16 +4,13 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Activity,
   AlertTriangle,
   Calendar,
   ChevronRight,
-  ClipboardCheck,
-  ClipboardList,
   ShieldAlert,
-  TrendingUp,
   UserCheck,
 } from 'lucide-react';
+import { WeeklySummary } from '@/components/WeeklySummary';
 import { AppShell } from '@/components/layout/AppShell';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -26,9 +23,6 @@ import { formatDateId } from '@/lib/date';
 import { parseLaravelApiError } from '@/lib/api';
 import type {
   ExperienceLevel,
-  PlanSessionIntensity,
-  PlanSessionStatus,
-  PlanSessionType,
   RunningPath,
 } from '@/types';
 
@@ -42,27 +36,6 @@ const LEVEL_LABELS: Record<ExperienceLevel, string> = {
   pemula: 'Pemula',
   menengah: 'Menengah',
   lanjut: 'Lanjutan',
-};
-
-const SESSION_TYPE_LABELS: Record<PlanSessionType, string> = {
-  easy: 'Easy Run',
-  interval: 'Interval',
-  long: 'Long Run',
-  recovery: 'Recovery Run',
-  rest: 'Istirahat',
-};
-
-const INTENSITY_LABELS: Record<PlanSessionIntensity, string> = {
-  low: 'Rendah',
-  moderate: 'Sedang',
-  high: 'Tinggi',
-};
-
-const STATUS_LABELS: Record<PlanSessionStatus, string> = {
-  planned: 'Terjadwal',
-  done: 'Selesai',
-  skipped: 'Dilewati',
-  adjusted: 'Disesuaikan',
 };
 
 export default function DashboardPage() {
@@ -109,6 +82,7 @@ export default function DashboardPage() {
     try {
       await planService.createPlan();
       await queryClient.invalidateQueries({ queryKey: ['current-plan'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     } catch (error) {
       const parsed = parseLaravelApiError(
         error,
@@ -185,7 +159,6 @@ export default function DashboardPage() {
   }
 
   const plan = planQuery.data;
-  const previewSessions = plan?.sessions?.slice(0, 4) ?? [];
 
   return (
     <AppShell
@@ -193,7 +166,7 @@ export default function DashboardPage() {
       subtitle="Ringkasan profil pelari dan status rencana latihan RunAdapt"
     >
       <div className="space-y-6">
-        {/* A. Profil Pelari */}
+        <WeeklySummary />
         <Card>
           <CardHeader className="flex flex-row items-center justify-between border-b border-[#E6EAE4] pb-4">
             <div className="flex items-center gap-2.5">
@@ -377,128 +350,14 @@ export default function DashboardPage() {
                     </Badge>
                   </div>
 
-                  {previewSessions.length === 0 ? (
-                    <p className="text-sm text-[#5C6660]">
-                      Rencana aktif tersedia, namun belum ada daftar sesi terjadwal.
-                    </p>
-                  ) : (
-                    <div className="divide-y divide-[#E6EAE4] rounded-lg border border-[#E6EAE4]">
-                      {previewSessions.map((session) => (
-                        <div
-                          key={session.id}
-                          className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
-                        >
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="text-sm font-semibold text-[#132620]">
-                                {SESSION_TYPE_LABELS[session.type]}
-                              </span>
-                              <Badge variant="neutral">
-                                {INTENSITY_LABELS[session.intensity]}
-                              </Badge>
-                            </div>
-                            <p className="mt-0.5 text-xs text-[#5C6660]">
-                              {formatDateId(session.scheduled_date)}
-                              {session.target_distance_km !== null
-                                ? ` · Target ${session.target_distance_km} km`
-                                : ''}
-                              {session.target_duration_min !== null
-                                ? ` · ${session.target_duration_min} menit`
-                                : ''}
-                            </p>
-                          </div>
-                          <Badge
-                            variant={
-                              session.status === 'done'
-                                ? 'success'
-                                : session.status === 'adjusted'
-                                ? 'info'
-                                : session.status === 'skipped'
-                                ? 'warning'
-                                : 'neutral'
-                            }
-                          >
-                            {STATUS_LABELS[session.status]}
-                          </Badge>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                  <Link href="/training" className="inline-block text-sm font-semibold underline">
+                    Lihat jadwal dan catat hasil sesi
+                  </Link>
                 </div>
               )}
             </CardContent>
           </Card>
         )}
-
-        {/* Akses Cepat Daily Check-in */}
-        <Card>
-          <CardContent className="flex flex-col items-start justify-between gap-4 py-5 sm:flex-row sm:items-center">
-            <div className="flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#132620] text-[#A8D63B]">
-                <ClipboardCheck className="h-4 w-4" />
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold text-[#132620]">
-                  Daily Check-in
-                </h2>
-                <p className="mt-0.5 text-xs text-[#5C6660]">
-                  Catat durasi tidur, tingkat kelelahan, nyeri, dan waktu tersedia hari ini.
-                </p>
-              </div>
-            </div>
-            <Link href="/checkin">
-              <Button variant="primary" size="sm">
-                Isi Daily Check-in
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-
-        {/* C. Aktivitas & D. Progres */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <Card>
-            <CardHeader className="border-b border-[#E6EAE4] pb-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F7F8F5] text-[#132620]">
-                    <Activity className="h-4 w-4" />
-                  </div>
-                  <CardTitle className="text-base">Aktivitas Lari</CardTitle>
-                </div>
-                <Badge variant="neutral">Belum tersedia</Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="pt-5">
-              <div className="flex items-start gap-3 text-sm text-[#5C6660]">
-                <ClipboardList className="mt-0.5 h-4 w-4 shrink-0 text-[#5C6660]" />
-                <p>
-                  Ringkasan aktivitas lari dan sinkronisasi Strava atau pencatatan manual
-                  belum tersedia karena endpoint aktivitas belum diintegrasikan.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="border-b border-[#E6EAE4] pb-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F7F8F5] text-[#132620]">
-                    <TrendingUp className="h-4 w-4" />
-                  </div>
-                  <CardTitle className="text-base">Progres Latihan</CardTitle>
-                </div>
-                <Badge variant="neutral">Belum tersedia</Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="pt-5">
-              <p className="text-sm text-[#5C6660]">
-                Statistik perkembangan jarak, konsistensi, dan metrik progres mingguan
-                belum tersedia karena layanan progres backend belum tersedia.
-              </p>
-            </CardContent>
-          </Card>
-        </div>
       </div>
     </AppShell>
   );

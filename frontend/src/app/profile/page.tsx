@@ -139,6 +139,7 @@ export default function ProfilePage() {
       queryClient.setQueryData(['runner-profile'], response.data)
       await queryClient.invalidateQueries({ queryKey: ['runner-profile'] })
       await queryClient.invalidateQueries({ queryKey: ['current-plan'] })
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] })
 
       setShowClearanceConfirm(false)
       setClearanceSuccess('Izin Recovery telah dikonfirmasi.')
@@ -166,6 +167,7 @@ export default function ProfilePage() {
       const res = await planService.createPlan()
       queryClient.setQueryData(['current-plan'], res.data)
       await queryClient.invalidateQueries({ queryKey: ['current-plan'] })
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] })
       setCreatePlanSuccess('Rencana latihan Recovery berhasil dibuat.')
     } catch (err: unknown) {
       const parsed = parseLaravelApiError(
