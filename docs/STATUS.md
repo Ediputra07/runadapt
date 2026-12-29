@@ -3,7 +3,7 @@
 Terakhir diperbarui: 29 Desember 2026
 
 ## Sedang ditinjau
-- [Seeder demo #24](qa/demo-adaptasi.md) menggunakan R1-01, R2-01, R4-01 dan R3-01. Uji lokal SQLite dalam memori lulus 27 tes dengan 104 pemeriksaan pada 29 Desember, termasuk login, respons API, perubahan target, pengulangan dan pembatalan transaksi. Pemilik VM menangani deployment dan uji lab.
+- #37 memperbaiki navigasi hasil ekspor Windows, tanggal WIB dan urutan pembuatan rencana. Build dan dua tes ekspor lulus. Chrome lokal berhasil membuka Daftar dari beranda, berpindah dari Rencana ke Check-in dan mengulang pembuatan rencana dengan API simulasi. [Deploy dan uji VM-frontend](../deploy/vm-frontend/README.md#memasang-spa) menunggu penggabungan.
 
 ## Selesai (di main)
 - [Skenario adaptasi #14](qa/skenario-adaptasi.md) memuat 18 kasus (PR #34). Uji lokal `AdaptationRulesTest` lulus 23 kasus dengan 45 pemeriksaan.

@@ -20,8 +20,9 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
-    # SPA: semua path selain file yang ada diarahkan ke index.html
+    # Static export: tiap halaman punya index.html. Aset yang hilang harus 404,
+    # agar browser tidak membaca HTML beranda sebagai data navigasi Next.js.
     location / {
-        try_files $uri $uri/ /index.html;
+        try_files $uri $uri/ =404;
     }
 }

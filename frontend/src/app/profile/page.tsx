@@ -18,6 +18,7 @@ import { StateMessage } from '@/components/ui/StateMessage'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { parseLaravelApiError } from '@/lib/api'
+import { formatDateId } from '@/lib/date'
 import { authService } from '@/services/auth.service'
 import { profileService } from '@/services/profile.service'
 import { planService } from '@/services/plan.service'
@@ -408,7 +409,7 @@ export default function ProfilePage() {
                             </p>
                             <p className="text-xs text-[#646E69] mt-0.5">
                               Durasi {currentPlanQuery.data.weeks} minggu · Mulai{' '}
-                              {currentPlanQuery.data.start_date}
+                              {formatDateId(currentPlanQuery.data.start_date)}
                             </p>
                           </div>
                         </div>

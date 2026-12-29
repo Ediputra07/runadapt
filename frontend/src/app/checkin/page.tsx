@@ -13,18 +13,9 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { StateMessage } from '@/components/ui/StateMessage'
 import { parseLaravelApiError } from '@/lib/api'
+import { formatDateId } from '@/lib/date'
 import { checkinService } from '@/services/checkin.service'
 import type { AdaptationSession, CreateDailyCheckinResponse } from '@/types'
-
-function formatCheckinDate(value: string): string {
-  return new Intl.DateTimeFormat('id-ID', {
-    timeZone: 'Asia/Jakarta',
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(value))
-}
 
 function sessionTarget(session: AdaptationSession): string {
   if (session.type === 'rest') return 'Istirahat'
@@ -189,7 +180,7 @@ export default function CheckinPage() {
                         const previous = adaptation.before.find((s) => s.id === session.id)
                         return (
                           <p key={session.id} className="text-xs">
-                            {formatCheckinDate(session.scheduled_date)}{' · '}
+                            {formatDateId(session.scheduled_date)}{' · '}
                             {previous && <>{sessionTarget(previous)} → </>}
                             <strong>{sessionTarget(session)}</strong>
                           </p>
@@ -331,7 +322,7 @@ export default function CheckinPage() {
                       <div key={item.id} className="p-4 space-y-2.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-sm font-semibold text-[#132620]">
-                            {formatCheckinDate(item.checkin_date)}
+                            {formatDateId(item.checkin_date)}
                           </span>
                           {item.id === today?.id && <Badge variant="neutral">Hari ini</Badge>}
                         </div>
