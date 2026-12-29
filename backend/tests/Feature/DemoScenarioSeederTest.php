@@ -6,6 +6,7 @@ use App\Models\PlanSession;
 use App\Models\User;
 use Database\Seeders\DemoScenarioSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Tests\TestCase;
@@ -51,6 +52,8 @@ class DemoScenarioSeederTest extends TestCase
             ])->assertOk()->json('token');
             $this->withToken($token);
 
+            DB::flushQueryLog();
+            DB::enableQueryLog();
             $response = match ($rule) {
                 'R1' => $this->postJson('/api/checkins', [
                     'sleep_hours' => 8, 'fatigue' => 1, 'pain' => 5, 'available_minutes' => 45,
@@ -64,6 +67,15 @@ class DemoScenarioSeederTest extends TestCase
                 ])->assertCreated(),
                 'R4' => $this->patchJson("/api/sessions/{$session->id}", ['status' => 'skipped'])->assertOk(),
             };
+
+            DB::disableQueryLog();
+            if (in_array($rule, ['R3', 'R4'], true)) {
+                $writes = collect(DB::getQueryLog())->filter(
+                    fn ($query) => preg_match('/^(insert into|update) ["`]?plan_sessions/i', $query['query'])
+                        && str_contains($query['query'], 'target_duration_min')
+                );
+                $this->assertCount(1, $writes, "$rule harus menyimpan seluruh target dalam satu kueri.");
+            }
 
             $response->assertJsonPath('adaptation.rule_code', $rule)
                 ->assertJsonPath('adaptation.action', $action);

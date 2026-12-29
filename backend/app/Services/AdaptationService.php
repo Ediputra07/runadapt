@@ -6,6 +6,7 @@ use App\Models\AdaptationEvent;
 use App\Models\PlanSession;
 use App\Models\TrainingPlan;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -135,10 +136,14 @@ class AdaptationService
             $next = $plan->sessions()->getQuery()
                 ->whereIn('status', self::OPEN)
                 ->whereDate('scheduled_date', '>=', $today)
+                ->lockForUpdate()
                 ->first();
             $targets = $next ? collect([$next]) : collect();
         } else {
-            $targets = $this->sessionsInWeek($plan, $week + 1, self::OPEN);
+            $targets = $this->weekSessionsQuery($plan, $week + 1)
+                ->whereIn('status', self::OPEN)
+                ->lockForUpdate()
+                ->get();
         }
 
         if ($targets->isEmpty()) {
@@ -159,7 +164,13 @@ class AdaptationService
             ),
         };
 
-        $targets->each(fn ($s) => $s->forceFill(['status' => 'adjusted'])->save());
+        // R3 dan R4 bisa menyentuh satu minggu penuh. Simpan semua target dalam satu operasi.
+        $rows = $targets->map(fn (PlanSession $session) => $session
+            ->forceFill(['status' => 'adjusted'])
+            ->getAttributes());
+        PlanSession::upsert($rows->all(), ['id'], [
+            'status', 'type', 'target_distance_km', 'target_duration_min', 'intensity',
+        ]);
 
         return $user->adaptationEvents()->create([
             'plan_session_id' => $targets->first()->id,
@@ -218,16 +229,16 @@ class AdaptationService
         return [$start, $start->copy()->addDays(6)];
     }
 
-    public function sessionsInWeek(TrainingPlan $plan, int $week, ?array $statuses = null): Collection
+    private function weekSessionsQuery(TrainingPlan $plan, int $week): Builder
     {
         [$start, $end] = $this->weekRange($plan, $week);
 
-        $q = $plan->sessions()->getQuery()
+        return $plan->sessions()->getQuery()
             ->whereBetween('scheduled_date', [$start->toDateString(), $end->toDateString()]);
-        if ($statuses) {
-            $q->whereIn('status', $statuses);
-        }
+    }
 
-        return $q->get();
+    public function sessionsInWeek(TrainingPlan $plan, int $week): Collection
+    {
+        return $this->weekSessionsQuery($plan, $week)->get();
     }
 }
