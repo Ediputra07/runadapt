@@ -16,8 +16,9 @@ import { StateMessage } from '@/components/ui/StateMessage';
 import { useAuthStore } from '@/store/useAuthStore';
 import { profileService } from '@/services/profile.service';
 import { planService } from '@/services/plan.service';
+import { SessionStatus } from '@/components/SessionStatus';
 import { SessionActions } from '@/components/SessionActions';
-import { groupByPlanWeek, SESSION_TYPE_LABELS, STATUS_LABELS } from '@/lib/sessions';
+import { groupByPlanWeek, SESSION_TYPE_LABELS } from '@/lib/sessions';
 import { dateInJakarta, formatDateId } from '@/lib/date';
 import { parseLaravelApiError } from '@/lib/api';
 import type {
@@ -104,7 +105,7 @@ export default function TrainingPage() {
     return (
       <AppShell
         title="Rencana Latihan"
-        subtitle="Jadwal latihan lari Anda"
+        subtitle="Jadwal latihanmu"
       >
         <div className="space-y-4">
           <div className="h-28 animate-pulse rounded-xl border border-[#E6EAE4] bg-white" />
@@ -122,7 +123,7 @@ export default function TrainingPage() {
     return (
       <AppShell
         title="Rencana Latihan"
-        subtitle="Jadwal latihan lari Anda"
+        subtitle="Jadwal latihanmu"
       >
         <StateMessage
           variant="error"
@@ -149,7 +150,7 @@ export default function TrainingPage() {
               </h2>
               <p className="text-sm text-[#5C6660]">
                 Selesaikan onboarding untuk menentukan jalur latihan, tingkat pengalaman,
-                dan frekuensi mingguan Anda.
+                dan frekuensi latihan mingguanmu.
               </p>
             </div>
             <Link href="/onboarding">
@@ -178,7 +179,7 @@ export default function TrainingPage() {
                   <CardTitle className="text-base text-[#132620]">
                     Menunggu Konfirmasi Izin Recovery
                   </CardTitle>
-                  <p className="text-xs text-[#5C6660]">
+                  <p className="text-sm text-text-secondary">
                     Program latihan Recovery belum dapat ditampilkan atau dijalankan
                   </p>
                 </div>
@@ -203,8 +204,8 @@ export default function TrainingPage() {
               </div>
             </div>
             <div className="flex items-center justify-between">
-              <p className="text-xs text-[#5C6660]">
-                Perbarui status izin medis pada halaman profil bila Anda sudah
+              <p className="text-sm text-text-secondary">
+                Perbarui status izin medis pada halaman profil bila kamu sudah
                 mendapatkannya.
               </p>
               <Link href="/profile">
@@ -225,7 +226,7 @@ export default function TrainingPage() {
   return (
     <AppShell
       title="Rencana Latihan"
-      subtitle="Jadwal latihan aktif yang disusun sesuai profil Anda"
+      subtitle="Lihat target setiap sesi dan catat hasil larimu."
     >
       {planQuery.isLoading ? (
         <div className="space-y-4">
@@ -251,7 +252,7 @@ export default function TrainingPage() {
             <StateMessage
               variant="empty"
               title="Belum Ada Rencana Latihan Aktif"
-              description="Anda belum memiliki rencana latihan aktif. Buat rencana latihan berdasarkan profil Anda saat ini."
+              description="Buat rencana latihan berdasarkan profil larimu."
             />
             {createPlanError && (
               <div className="mx-auto max-w-lg rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -283,7 +284,7 @@ export default function TrainingPage() {
                     <CardTitle className="text-base">
                       Rencana {TRACK_LABELS[plan.track]} — {LEVEL_LABELS[plan.level]}
                     </CardTitle>
-                    <p className="text-xs text-[#5C6660]">
+                    <p className="text-sm text-text-secondary">
                       Mulai {formatDateId(plan.start_date, 'long')} · Durasi {plan.weeks} minggu
                     </p>
                   </div>
@@ -303,51 +304,39 @@ export default function TrainingPage() {
               ) : (
                 groupByPlanWeek(plan.start_date, plan.sessions).map(([week, sessions]) => (
                   <section key={week} className="mb-6 last:mb-0">
-                    <h2 className="mb-2 font-semibold">Minggu {week}</h2>
+                    <h2 className="mb-3 text-lg font-extrabold tracking-tight">Minggu {week}</h2>
                     <div className="divide-y divide-[#E6EAE4] rounded-lg border border-[#E6EAE4]">
                       {sessions.map((session) => (
                         <div
                           key={session.id}
                           aria-current={dateInJakarta(session.scheduled_date) === today ? 'date' : undefined}
-                          className="flex flex-col gap-3 px-4 py-4 aria-[current=date]:bg-[#F2F8E3] lg:flex-row lg:items-center lg:justify-between"
+                          className="plan-row"
                         >
-                          <div className="space-y-1">
+                          <div className="min-w-0 space-y-2">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-sm font-semibold text-[#132620]">
+                              <span className="text-base font-extrabold text-primary">
                                 {SESSION_TYPE_LABELS[session.type]}
                               </span>
                               <Badge variant="neutral">
                                 Intensitas {INTENSITY_LABELS[session.intensity]}
                               </Badge>
                             </div>
-                            <p className="text-xs text-[#5C6660]">
+                            <p className="text-sm text-text-secondary">
                               {dateInJakarta(session.scheduled_date) === today && <strong>Hari ini · </strong>}
                               {formatDateId(session.scheduled_date, 'long')}
                             </p>
-                            <div className="flex flex-wrap items-center gap-3 text-xs text-[#1E2421]">
+                            <div className="plan-metrics">
                               {session.target_distance_km !== null && (
-                                <span>Target jarak: {session.target_distance_km} km</span>
+                                <span><strong>{Number(session.target_distance_km).toLocaleString('id-ID')}</strong> km</span>
                               )}
                               {session.target_duration_min !== null && (
-                                <span>Target durasi: {session.target_duration_min} menit</span>
+                                <span><strong>{session.target_duration_min}</strong> menit</span>
                               )}
                             </div>
                           </div>
-                          <div className="flex flex-col items-start gap-2">
+                          <div className="session-menu">
+                            <SessionStatus status={session.status} />
                             <SessionActions session={session} />
-                            <Badge
-                              variant={
-                                session.status === 'done'
-                                  ? 'success'
-                                  : session.status === 'adjusted'
-                                  ? 'info'
-                                  : session.status === 'skipped'
-                                  ? 'warning'
-                                  : 'neutral'
-                              }
-                            >
-                              {STATUS_LABELS[session.status]}
-                            </Badge>
                           </div>
                         </div>
                       ))}

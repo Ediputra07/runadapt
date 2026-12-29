@@ -93,43 +93,23 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#F7F8F5]">
-      {/* Left Panel */}
-      <div className="hidden lg:flex flex-col justify-between w-1/2 bg-[#132620] p-12 border-r border-[#1F3A31]">
-        <div>
-          <BrandLogo href="/" theme="dark" size="md" />
-        </div>
-
-        <div>
-          <h2 className="text-3xl font-bold text-white leading-tight mb-6 tracking-tight">
-            Mulai berlatih lebih cerdas.
-            <br />
-            <span className="text-[#A8D63B]">Capai target larimu.</span>
+    <div className="min-h-dvh flex bg-[#F7F8F5]">
+      <aside className="auth-visual hidden lg:flex flex-col justify-between w-1/2 p-12 text-white">
+        <BrandLogo href="/" theme="dark" size="lg" className="self-start" />
+        <div className="space-y-4 pb-5">
+          <h2 className="font-extrabold tracking-tight leading-tight">Berlari sesuai<br />
+            <span className="text-accent">ritme tubuhmu.</span>
           </h2>
-          <ul className="flex flex-col gap-3">
-            {[
-              'Rencana latihan personal sesuai jalur tujuan',
-              'Catat lari dari rencana atau secara mandiri',
-              'Daily Check-in kondisi fisik harian',
-              'Adaptasi beban berbasis aturan yang transparan',
-            ].map((item) => (
-              <li key={item} className="flex items-center gap-3 text-sm text-[#C8D3CE]">
-                <Check size={15} className="text-[#A8D63B] shrink-0" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
+          <p className="max-w-sm leading-relaxed text-white/90">
+            Catat kondisi harianmu dan lihat bagaimana rencana lari menyesuaikan target sesi berikutnya.
+          </p>
         </div>
-
-        <p className="text-xs text-[#8FA199]">
-          &copy; {new Date().getFullYear()} RunAdapt
-        </p>
-      </div>
+      </aside>
 
       {/* Right Panel */}
-      <div className="flex-1 flex items-center justify-center px-6 py-12 bg-[#F7F8F5]">
+      <div className="auth-panel flex min-w-0 flex-1 items-center justify-center px-5 py-8 sm:p-10">
         <div className="w-full max-w-md">
-          <div className="lg:hidden mb-8">
+          <div className="lg:hidden mb-6">
             <BrandLogo href="/" theme="light" size="md" />
           </div>
 

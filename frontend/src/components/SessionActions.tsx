@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { AdaptationNotice } from '@/components/AdaptationNotice'
@@ -15,6 +15,17 @@ export function SessionActions({ session }: { session?: PlanSession }) {
   const client = useQueryClient()
   const [mode, setMode] = useState<'run' | 'skip' | null>(session ? null : 'run')
   const today = dateInJakarta(new Date())
+  const actionPanel = useRef<HTMLDivElement>(null)
+  const sessionId = session?.id
+
+  useEffect(() => {
+    if (!sessionId || !mode) return
+    const panel = actionPanel.current
+    if (!panel) return
+    // Pertahankan keyboard tertutup sampai pelari memilih isian.
+    panel.focus({ preventScroll: true })
+    panel.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [mode, sessionId])
   const mutation = useMutation({
     mutationFn: async (action: Action) => {
       if ('skip' in action) return activityService.skip(action.skip)
@@ -40,7 +51,7 @@ export function SessionActions({ session }: { session?: PlanSession }) {
 
   if (mutation.isSuccess) {
     return (
-      <div role="status" className="space-y-3 text-sm">
+      <div role="status" className="space-y-3 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">
         <p>{mutation.variables && 'skip' in mutation.variables ? 'Sesi dilewati.' : 'Aktivitas tersimpan.'}</p>
         {mutation.data.adaptation && <AdaptationNotice adaptation={mutation.data.adaptation} />}
         {!session && <Button size="sm" variant="secondary" onClick={() => mutation.reset()}>Catat lari lagi</Button>}
@@ -51,7 +62,7 @@ export function SessionActions({ session }: { session?: PlanSession }) {
   if (session && !canRecord(session, today)) return null
   if (!mode) {
     return (
-      <div className="flex flex-wrap gap-2">
+      <div className="session-buttons">
         <Button size="sm" onClick={() => setMode('run')}>Catat lari</Button>
         <Button size="sm" variant="secondary" onClick={() => setMode('skip')}>Lewati sesi</Button>
       </div>
@@ -64,19 +75,21 @@ export function SessionActions({ session }: { session?: PlanSession }) {
       onClick={() => { mutation.reset(); setMode(null) }}>Batal</Button>
   )
   return (
-    <div className="min-w-0 space-y-3 text-sm">
+    <div ref={actionPanel} tabIndex={-1} role="group"
+      aria-label={mode === 'skip' ? 'Konfirmasi lewati sesi' : 'Hasil lari'}
+      className="min-w-0 space-y-3 scroll-mb-4 rounded-lg text-sm">
       {mode === 'skip' && session ? (
         <>
           <p>Lewati sesi {formatDateId(session.scheduled_date)}? Rencana bisa berubah.</p>
-          <div className="flex flex-wrap gap-2">
+          <div className="session-buttons">
             {cancel}
-            <Button size="sm" isLoading={busy} onClick={() => mutation.mutate({ skip: session.id })}>
+            <Button variant="danger" size="sm" isLoading={busy} onClick={() => mutation.mutate({ skip: session.id })}>
               Ya, lewati
             </Button>
           </div>
         </>
       ) : (
-        <form onSubmit={submit} className="space-y-4">
+        <form onSubmit={submit} className="activity-form space-y-4">
           <fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">
             {session ? (
               <p className="self-center">Sesi {formatDateId(session.scheduled_date)}</p>
@@ -84,12 +97,12 @@ export function SessionActions({ session }: { session?: PlanSession }) {
               <Input label="Tanggal lari" type="date" name="run_date" defaultValue={today} max={today} required
                 hint="Otomatis terhubung ke sesi terbuka pada tanggal ini." />
             )}
-            <Input label="Jarak (km)" name="distance_km" type="number" min={0.1} max={100} step="0.01" required />
-            <Input label="Durasi (menit)" name="duration_min" type="number" min={1} max={600} required />
-            <Input label="RPE (1-10)" name="rpe" type="number" min={1} max={10} required
+            <Input label="Jarak (km)" name="distance_km" type="number" inputMode="decimal" min={0.1} max={100} step="0.01" required />
+            <Input label="Durasi (menit)" name="duration_min" type="number" inputMode="numeric" min={1} max={600} required />
+            <Input label="RPE (1-10)" name="rpe" type="number" inputMode="numeric" min={1} max={10} required
               hint="1 sangat ringan, 10 sangat berat." />
           </fieldset>
-          <div className="flex flex-wrap gap-2">
+          <div className="session-buttons">
             <Button type="submit" isLoading={busy}>Simpan lari</Button>
             {cancel}
           </div>

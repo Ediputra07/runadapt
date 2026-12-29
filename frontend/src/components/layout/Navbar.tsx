@@ -1,101 +1,59 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef } from 'react'
 import Link from 'next/link'
-import { Menu, X } from 'lucide-react'
+import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { BrandLogo } from '@/components/ui/BrandLogo'
 
-const navLinks = [
-  { label: 'Beranda', href: '#beranda' },
-  { label: 'Fitur', href: '#fitur' },
-  { label: 'Cara Kerja', href: '#cara-kerja' },
-  { label: 'Tentang', href: '#tentang' },
+const sections = [
+  ['Beranda', '#beranda'],
+  ['Fitur', '#fitur'],
+  ['Cara kerja', '#cara-kerja'],
+  ['Jalur latihan', '#jalur-tujuan'],
+  ['Tentang', '#tentang'],
 ]
 
 export function Navbar() {
-  const [isOpen, setIsOpen] = useState(false)
+  const sheet = useRef<HTMLDialogElement>(null)
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-[#132620] border-b border-[#1F3A31]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <BrandLogo href="#beranda" theme="dark" size="md" />
-
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8" aria-label="Navigasi Utama">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="text-sm font-medium text-[#C8D3CE] hover:text-[#A8D63B] transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-
-          {/* Desktop Actions */}
-          <div className="hidden md:flex items-center gap-3">
-            <Link
-              href="/signin"
-              className="text-sm font-medium text-white hover:text-[#A8D63B] transition-colors px-4 py-2"
-            >
-              Masuk
-            </Link>
-            <Link
-              href="/signup"
-              className="text-sm bg-[#A8D63B] text-[#132620] font-semibold px-5 py-2.5 rounded-sm hover:bg-[#97C42E] transition-colors"
-            >
-              Daftar
-            </Link>
-          </div>
-
-          {/* Mobile Toggle */}
-          <button
-            type="button"
-            className="md:hidden text-white p-2 rounded-sm hover:bg-[#1C362D] transition-colors"
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label={isOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-            aria-expanded={isOpen}
-          >
-            {isOpen ? <X size={22} /> : <Menu size={22} />}
+    <header className="site-header">
+      <div className="site-wrap flex h-full items-center justify-between gap-4">
+        <BrandLogo href="#beranda" theme="dark" size="lg" />
+        <nav className="hidden items-center gap-8 lg:flex" aria-label="Bagian beranda">
+          {sections.map(([label, href]) => (
+            <a key={href} href={href} className="site-navlink">{label}</a>
+          ))}
+        </nav>
+        <div className="flex items-center gap-3">
+          <Link className="site-navlink" href="/signin">Masuk</Link>
+          <Link className="site-cta hidden sm:inline-flex" href="/signup">
+            Daftar <ArrowUpRight size={17} aria-hidden />
+          </Link>
+          <button type="button" onClick={() => sheet.current?.showModal()} aria-haspopup="dialog"
+            className="grid size-11 place-items-center rounded-full bg-white/10 lg:hidden" aria-label="Buka menu">
+            <Menu size={22} />
           </button>
         </div>
       </div>
-
-      {/* Mobile Menu */}
-      {isOpen && (
-        <nav
-          className="md:hidden bg-[#132620] border-t border-[#1F3A31] px-4 py-4 flex flex-col gap-2"
-          aria-label="Navigasi Mobile"
-        >
-          {navLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className="text-sm font-medium text-[#C8D3CE] hover:text-white py-2.5 px-2 rounded-sm hover:bg-[#1C362D] transition-colors"
-              onClick={() => setIsOpen(false)}
-            >
-              {link.label}
+      <dialog ref={sheet} aria-label="Menu RunAdapt" className="site-sheet"
+        onClick={event => { if (event.target === event.currentTarget) sheet.current?.close() }}>
+        <nav className="grid gap-1" aria-label="Menu ponsel">
+          <div className="flex items-center justify-between">
+            <strong className="text-xl">Menu</strong>
+            <button className="grid size-12 place-items-center rounded-full" aria-label="Tutup menu"
+              onClick={() => sheet.current?.close()}><X size={23} /></button>
+          </div>
+          <Link className="flex min-h-12 items-center font-semibold" href="/signin" onClick={() => sheet.current?.close()}>Masuk</Link>
+          {sections.map(([label, href]) => (
+            <a key={href} href={href} onClick={() => sheet.current?.close()}
+              className="flex min-h-12 items-center justify-between border-b border-border font-semibold">
+              {label}<ArrowUpRight size={17} aria-hidden />
             </a>
           ))}
-          <hr className="border-[#1F3A31] my-1" />
-          <Link
-            href="/signin"
-            className="text-sm font-medium text-white py-2.5 px-2 rounded-sm hover:bg-[#1C362D] transition-colors"
-            onClick={() => setIsOpen(false)}
-          >
-            Masuk
-          </Link>
-          <Link
-            href="/signup"
-            className="text-sm bg-[#A8D63B] text-[#132620] font-semibold px-5 py-3 rounded-sm text-center hover:bg-[#97C42E] transition-colors mt-1"
-            onClick={() => setIsOpen(false)}
-          >
-            Daftar
-          </Link>
+          <Link className="site-cta mt-4" href="/signup" onClick={() => sheet.current?.close()}>Daftar gratis</Link>
         </nav>
-      )}
+      </dialog>
     </header>
   )
 }

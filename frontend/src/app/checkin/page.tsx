@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Calendar, CheckCircle2, ClipboardCheck, Clock, Moon, Activity } from 'lucide-react'
@@ -10,7 +10,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
+import { CheckinStepper, FatigueScale } from '@/components/CheckinControls'
 import { StateMessage } from '@/components/ui/StateMessage'
 import { parseLaravelApiError } from '@/lib/api'
 import { formatDateId } from '@/lib/date'
@@ -59,7 +59,7 @@ export default function CheckinPage() {
   const adaptation = today && saved?.data.id === today.id ? saved.adaptation : null
 
   const {
-    register,
+    control,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
@@ -96,7 +96,7 @@ export default function CheckinPage() {
     } catch (err: unknown) {
       const parsed = parseLaravelApiError(
         err,
-        'Gagal menyimpan Daily Check-in. Silakan periksa kembali data Anda.'
+        'Gagal menyimpan Daily Check-in. Silakan periksa kembali data kamu.'
       )
 
       const fieldMap: Array<keyof CheckinFormData> = [
@@ -124,13 +124,13 @@ export default function CheckinPage() {
 
   return (
     <AppShell
-      title="Daily Check-in"
-      subtitle="Catat kondisi fisik harian Anda sebelum menjalankan sesi latihan"
+      title="Check-in harian"
+      subtitle="Isi sekali sehari sebelum latihan."
     >
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
         {/* Form Daily Check-in */}
-        <div className="lg:col-span-5">
-          <Card>
+        <div className="xl:col-span-5">
+          <Card className="check-card">
             <CardHeader className="border-b border-[#E6EAE4] pb-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
@@ -138,13 +138,13 @@ export default function CheckinPage() {
                     <ClipboardCheck className="h-4 w-4" />
                   </div>
                   <div>
-                    <CardTitle className="text-base">{today ? 'Check-in Hari Ini' : 'Isi Check-in Harian'}</CardTitle>
-                    <p className="text-xs text-[#5C6660]">
-                      Kondisi hari ini bisa dicatat sekali sehari.
+                    <CardTitle className="text-base">{today ? 'Check-in hari ini' : 'Kondisi hari ini'}</CardTitle>
+                    <p className="hidden text-sm text-text-secondary sm:block">
+                      Catat sekali sehari sebelum latihan.
                     </p>
                   </div>
                 </div>
-                <Badge variant="accent">Harian</Badge>
+
               </div>
             </CardHeader>
 
@@ -155,7 +155,7 @@ export default function CheckinPage() {
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{saved?.data.id === today.id ? saved.message : 'Check-in hari ini sudah diisi.'}</span>
                   </div>
-                  <dl className="grid grid-cols-2 gap-3 text-sm">
+                  <dl className="checkin-facts">
                     <div><dt>Durasi tidur</dt><dd className="font-semibold">{today.sleep_hours} jam</dd></div>
                     <div><dt>Kelelahan</dt><dd className="font-semibold">{today.fatigue} / 5</dd></div>
                     <div><dt>Nyeri</dt><dd className="font-semibold">{today.pain} / 10</dd></div>
@@ -178,55 +178,28 @@ export default function CheckinPage() {
                   onRetry={() => void todayQuery.refetch()}
                 />
               ) : (
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+                <form onSubmit={handleSubmit(onSubmit)} className="daily-form space-y-5" noValidate>
                   {submitError && (
-                    <div role="alert" className="rounded-sm border border-red-200 bg-red-50 px-3.5 py-3 text-xs text-red-700">
+                    <div role="alert" className="rounded-sm border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-800">
                       {submitError}
                     </div>
                   )}
-                  <Input
-                    {...register('sleep_hours', { valueAsNumber: true })}
-                    type="number"
-                    step="0.5"
-                    min={0}
-                    max={24}
-                    label="Durasi Tidur (jam)"
-                    hint="Rentang 0 – 24 jam"
-                    error={errors.sleep_hours?.message}
-                  />
-
-                  <Input
-                    {...register('fatigue', { valueAsNumber: true })}
-                    type="number"
-                    step={1}
-                    min={1}
-                    max={5}
-                    label="Tingkat Kelelahan (1–5)"
-                    hint="1 = sangat bugar, 5 = sangat lelah"
-                    error={errors.fatigue?.message}
-                  />
-
-                  <Input
-                    {...register('pain', { valueAsNumber: true })}
-                    type="number"
-                    step={1}
-                    min={0}
-                    max={10}
-                    label="Tingkat Nyeri (0–10)"
-                    hint="0 = tidak nyeri, 10 = nyeri berat"
-                    error={errors.pain?.message}
-                  />
-
-                  <Input
-                    {...register('available_minutes', { valueAsNumber: true })}
-                    type="number"
-                    step={1}
-                    min={0}
-                    max={600}
-                    label="Waktu Tersedia (menit)"
-                    hint="Rentang 0 – 600 menit"
-                    error={errors.available_minutes?.message}
-                  />
+                  <Controller control={control} name="sleep_hours" render={({ field }) => (
+                    <CheckinStepper {...field} label="Durasi tidur" unit="jam" min={0} max={24} step={0.5}
+                      increment={0.5} hint="Isi 0 sampai 24 jam." error={errors.sleep_hours?.message} />
+                  )} />
+                  <Controller control={control} name="fatigue" render={({ field }) => (
+                    <FatigueScale value={field.value} name={field.name} onChange={field.onChange}
+                      onBlur={field.onBlur} error={errors.fatigue?.message} />
+                  )} />
+                  <Controller control={control} name="pain" render={({ field }) => (
+                    <CheckinStepper {...field} label="Tingkat nyeri" unit="dari 10" min={0} max={10} step={1}
+                      increment={1} hint="0 tanpa nyeri, 10 sangat nyeri." error={errors.pain?.message} />
+                  )} />
+                  <Controller control={control} name="available_minutes" render={({ field }) => (
+                    <CheckinStepper {...field} label="Waktu tersedia" unit="menit" min={0} max={600} step={1}
+                      increment={5} hint="0 sampai 600 menit. Tombol mengubah 5 menit." error={errors.available_minutes?.message} />
+                  )} />
 
                   <Button
                     type="submit"
@@ -235,7 +208,7 @@ export default function CheckinPage() {
                     isLoading={isSubmitting}
                     disabled={isSubmitting}
                   >
-                    Simpan Check-in
+                    Simpan check-in
                   </Button>
                 </form>
               )}
@@ -243,8 +216,8 @@ export default function CheckinPage() {
           </Card>
         </div>
 
-        {/* Riwayat Check-in */}
-        <div className="lg:col-span-7">
+        {/* Riwayat check-in */}
+        <div className="xl:col-span-7">
           <Card>
             <CardHeader className="border-b border-[#E6EAE4] pb-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -253,9 +226,9 @@ export default function CheckinPage() {
                     <Calendar className="h-4 w-4" />
                   </div>
                   <div>
-                    <CardTitle className="text-base">Riwayat Check-in</CardTitle>
-                    <p className="text-xs text-[#5C6660]">
-                      Catatan check-in harian Anda yang tersimpan
+                    <CardTitle className="text-base">Riwayat check-in</CardTitle>
+                    <p className="text-sm text-text-secondary">
+                      Catatan kondisi harianmu
                     </p>
                   </div>
                 </div>
@@ -278,7 +251,7 @@ export default function CheckinPage() {
               ) : checkinsQuery.isError ? (
                 <StateMessage
                   variant="error"
-                  title="Gagal Memuat Riwayat Check-in"
+                  title="Gagal Memuat Riwayat check-in"
                   description={
                     parseLaravelApiError(
                       checkinsQuery.error,
@@ -291,8 +264,8 @@ export default function CheckinPage() {
               ) : items.length === 0 ? (
                 <StateMessage
                   variant="empty"
-                  title="Belum Ada Riwayat Check-in"
-                  description="Isi formulir Daily Check-in di samping untuk mencatat kondisi harian pertama Anda."
+                  title="Belum ada riwayat check-in"
+                  description="Isi check-in pertamamu untuk melihat riwayat di sini."
                 />
               ) : (
                 <div className="space-y-4">
@@ -306,7 +279,7 @@ export default function CheckinPage() {
                           {item.id === today?.id && <Badge variant="neutral">Hari ini</Badge>}
                         </div>
 
-                        <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+                        <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                           <div className="rounded-sm bg-[#F7F8F5] px-3 py-2">
                             <span className="flex items-center gap-1 text-[#5C6660]">
                               <Moon className="h-3 w-3" />
@@ -347,7 +320,7 @@ export default function CheckinPage() {
 
                   {paginated && paginated.last_page > 1 && (
                     <div className="flex items-center justify-between pt-2">
-                      <span className="text-xs text-[#5C6660]">
+                      <span className="text-sm text-text-secondary">
                         Halaman {paginated.current_page} dari {paginated.last_page}
                       </span>
                       <div className="flex gap-2">

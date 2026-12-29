@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
-  Calendar,
   ChevronRight,
   ShieldAlert,
   UserCheck,
@@ -19,12 +18,8 @@ import { StateMessage } from '@/components/ui/StateMessage';
 import { useAuthStore } from '@/store/useAuthStore';
 import { profileService } from '@/services/profile.service';
 import { planService } from '@/services/plan.service';
-import { formatDateId } from '@/lib/date';
 import { parseLaravelApiError } from '@/lib/api';
-import type {
-  ExperienceLevel,
-  RunningPath,
-} from '@/types';
+import type { ExperienceLevel, RunningPath } from '@/types';
 
 const TRACK_LABELS: Record<RunningPath, string> = {
   kompetisi: 'Kompetisi',
@@ -97,7 +92,7 @@ export default function DashboardPage() {
   if (profileQuery.isLoading) {
     return (
       <AppShell
-        title="Dashboard"
+        title="Dasbor"
         subtitle="Ringkasan profil pelari dan rencana latihan aktif"
       >
         <div className="space-y-6">
@@ -118,7 +113,7 @@ export default function DashboardPage() {
     );
     return (
       <AppShell
-        title="Dashboard"
+        title="Dasbor"
         subtitle="Ringkasan profil pelari dan rencana latihan aktif"
       >
         <StateMessage
@@ -135,7 +130,7 @@ export default function DashboardPage() {
   if (!profile) {
     return (
       <AppShell
-        title="Dashboard"
+        title="Dasbor"
         subtitle="Lengkapi profil untuk memulai program latihan"
       >
         <Card className="border-[#E6EAE4]">
@@ -162,59 +157,11 @@ export default function DashboardPage() {
 
   return (
     <AppShell
-      title={user?.name ? `Halo, ${user.name}` : 'Dashboard'}
-      subtitle="Ringkasan profil pelari dan status rencana latihan RunAdapt"
+      title={user?.name ? `Halo, ${user.name.split(" ")[0]}` : 'Dasbor'}
+      subtitle="Lihat sesi terdekat dan catat latihanmu hari ini."
     >
       <div className="space-y-6">
-        <WeeklySummary />
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between border-b border-[#E6EAE4] pb-4">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#132620] text-[#A8D63B]">
-                <UserCheck className="h-4 w-4" />
-              </div>
-              <div>
-                <CardTitle className="text-base">Profil Pelari</CardTitle>
-                <p className="text-xs text-[#5C6660]">
-                  Pengaturan jalur latihan yang aktif saat ini
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/profile"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#132620] hover:underline"
-            >
-              Lihat Profil
-              <ChevronRight className="h-3.5 w-3.5" />
-            </Link>
-          </CardHeader>
-          <CardContent className="pt-5">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="rounded-lg border border-[#E6EAE4] bg-[#F7F8F5] p-4">
-                <p className="text-xs font-medium text-[#5C6660]">Jalur Latihan</p>
-                <div className="mt-1.5 flex items-center gap-2">
-                  <span className="text-lg font-bold text-[#132620]">
-                    {TRACK_LABELS[profile.track]}
-                  </span>
-                  <Badge variant="accent">Terkunci</Badge>
-                </div>
-              </div>
-              <div className="rounded-lg border border-[#E6EAE4] bg-[#F7F8F5] p-4">
-                <p className="text-xs font-medium text-[#5C6660]">Tingkat Pengalaman</p>
-                <p className="mt-1.5 text-lg font-bold text-[#132620]">
-                  {LEVEL_LABELS[profile.level]}
-                </p>
-              </div>
-              <div className="rounded-lg border border-[#E6EAE4] bg-[#F7F8F5] p-4">
-                <p className="text-xs font-medium text-[#5C6660]">Frekuensi Latihan</p>
-                <p className="mt-1.5 text-lg font-bold text-[#132620]">
-                  {profile.sessions_per_week} sesi / minggu
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
+        {!isRecoveryPendingClearance && plan && <WeeklySummary />}
         {/* E. Recovery Tanpa Izin atau B. Rencana Latihan */}
         {isRecoveryPendingClearance ? (
           <Card className="border-amber-200 bg-amber-50/40">
@@ -266,98 +213,52 @@ export default function DashboardPage() {
               </div>
             </CardContent>
           </Card>
-        ) : (
+        ) : planQuery.isLoading ? (
+          <p role="status">Memuat rencana latihan...</p>
+        ) : planQuery.isError ? (
+          <StateMessage variant="error" title="Gagal memuat rencana latihan"
+            description={parseLaravelApiError(planQuery.error, 'Gagal memuat rencana.').message}
+            onRetry={() => void planQuery.refetch()} />
+        ) : !plan ? (
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between border-b border-[#E6EAE4] pb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#132620] text-[#A8D63B]">
-                  <Calendar className="h-4 w-4" />
-                </div>
-                <div>
-                  <CardTitle className="text-base">Rencana Latihan Aktif</CardTitle>
-                  <p className="text-xs text-[#5C6660]">
-                    Data langsung dari rencana latihan Anda
-                  </p>
-                </div>
-              </div>
-              <Link
-                href="/training"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#132620] hover:underline"
-              >
-                Buka Halaman Latihan
-                <ChevronRight className="h-3.5 w-3.5" />
-              </Link>
-            </CardHeader>
-            <CardContent className="pt-5">
-              {planQuery.isLoading ? (
-                <div className="space-y-3">
-                  <div className="h-12 animate-pulse rounded-lg bg-[#F7F8F5]" />
-                  <div className="h-16 animate-pulse rounded-lg bg-[#F7F8F5]" />
-                </div>
-              ) : planQuery.isError ? (
-                <StateMessage
-                  variant="error"
-                  title="Gagal Memuat Rencana Latihan"
-                  description={
-                    parseLaravelApiError(
-                      planQuery.error,
-                      'Terjadi kendala saat mengambil rencana latihan aktif.'
-                    ).message
-                  }
-                  onRetry={() => void planQuery.refetch()}
-                  retryLabel="Coba Lagi"
-                />
-              ) : plan === null || plan === undefined ? (
-                <div className="space-y-4">
-                  <StateMessage
-                    variant="empty"
-                    title="Belum Ada Rencana Latihan Aktif"
-                    description="Anda belum memiliki rencana latihan aktif saat ini. Anda dapat membuat rencana latihan sesuai profil yang tersimpan."
-                  />
-                  {createPlanError && (
-                    <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                      {createPlanError}
-                    </div>
-                  )}
-                  <div className="flex justify-center">
-                    <Button
-                      variant="primary"
-                      onClick={() => void handleCreatePlan()}
-                      isLoading={isCreatingPlan}
-                      disabled={isCreatingPlan}
-                    >
-                      Buat Rencana Latihan
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E6EAE4] bg-[#F7F8F5] px-4 py-3 text-sm">
-                    <div className="flex flex-wrap items-center gap-4">
-                      <span>
-                        <span className="text-[#5C6660]">Mulai: </span>
-                        <strong className="text-[#132620]">
-                          {formatDateId(plan.start_date)}
-                        </strong>
-                      </span>
-                      <span>
-                        <span className="text-[#5C6660]">Durasi: </span>
-                        <strong className="text-[#132620]">{plan.weeks} minggu</strong>
-                      </span>
-                    </div>
-                    <Badge variant={plan.status === 'active' ? 'success' : 'neutral'}>
-                      {plan.status === 'active' ? 'Aktif' : 'Diarsipkan'}
-                    </Badge>
-                  </div>
-
-                  <Link href="/training" className="inline-block text-sm font-semibold underline">
-                    Lihat jadwal dan catat hasil sesi
-                  </Link>
+            <div className="space-y-4">
+              <StateMessage
+                variant="empty"
+                title="Belum Ada Rencana Latihan Aktif"
+                description="Anda belum memiliki rencana latihan aktif saat ini. Anda dapat membuat rencana latihan sesuai profil yang tersimpan."
+              />
+              {createPlanError && (
+                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                  {createPlanError}
                 </div>
               )}
-            </CardContent>
+              <div className="flex justify-center">
+                <Button
+                  variant="primary"
+                  onClick={() => void handleCreatePlan()}
+                  isLoading={isCreatingPlan}
+                  disabled={isCreatingPlan}
+                >
+                  Buat Rencana Latihan
+                </Button>
+              </div>
+            </div>
           </Card>
-        )}
+        ) : null}
+        <Card className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <UserCheck size={22} aria-hidden />
+            <div>
+              <h2 className="font-bold">Profil latihan</h2>
+              <p className="text-sm text-text-secondary">
+                {TRACK_LABELS[profile.track]} &middot; {LEVEL_LABELS[profile.level]} &middot; {profile.sessions_per_week} sesi per minggu
+              </p>
+            </div>
+          </div>
+          <Link href="/profile" className="app-text-link">
+            Lihat profil <ChevronRight size={16} aria-hidden />
+          </Link>
+        </Card>
       </div>
     </AppShell>
   );

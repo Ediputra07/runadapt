@@ -39,38 +39,38 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       : type
 
     return (
-      <div className="flex flex-col gap-1.5">
+      <div className="flex min-w-0 flex-col gap-2">
         {label && (
           <label
             htmlFor={inputId}
-            className="text-xs font-semibold uppercase tracking-wider text-[#646E69]"
+            className="text-sm leading-5 font-bold text-primary"
           >
             {label}
           </label>
         )}
         <div className="relative">
           <input
+            {...props}
             ref={ref}
             id={inputId}
             type={resolvedType}
-            aria-invalid={Boolean(error)}
+            aria-invalid={error ? true : props['aria-invalid']}
             aria-describedby={describedBy}
             className={cn(
-              'w-full px-3.5 py-2.5 bg-white border rounded-sm text-sm text-[#181D1B] placeholder-[#9AA39E]',
-              'focus:outline-none focus:ring-2 focus:ring-[#A8D63B] focus:border-[#132620]',
+              'min-h-12 min-w-0 w-full px-4 py-3 bg-white border rounded-xl text-base text-[#181D1B] placeholder-[#6B7771]',
+              'focus:outline-none focus:ring-[3px] focus:ring-[#4F771F]/20 focus:border-primary',
               'transition-colors duration-150',
-              error ? 'border-[#B91C1C] focus:ring-red-200' : 'border-[#E4E7E2]',
+              error ? 'border-[#B91C1C] focus:ring-red-200' : 'border-[#B7C4BC]',
               showPasswordToggle && 'pr-11',
               className
             )}
-            {...props}
           />
           {showPasswordToggle && (
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#646E69] hover:text-[#181D1B] transition-colors"
-              tabIndex={-1}
+              className="absolute right-1 top-1/2 inline-flex size-11 items-center justify-center rounded-lg -translate-y-1/2 text-[#646E69] hover:text-[#181D1B] transition-colors"
+              aria-pressed={showPassword}
               aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
             >
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -78,12 +78,12 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           )}
         </div>
         {error && (
-          <p id={errorId} className="text-xs font-medium text-[#B91C1C]">
+          <p role="alert" id={errorId} className="text-sm font-medium text-[#B91C1C]">
             {error}
           </p>
         )}
         {hint && !error && (
-          <p id={hintId} className="text-xs text-[#646E69]">
+          <p id={hintId} className="text-sm text-text-secondary">
             {hint}
           </p>
         )}
