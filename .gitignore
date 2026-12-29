@@ -13,6 +13,8 @@ Thumbs.db
 .idea/
 .vscode/
 # data lokal
+backups/
+*.dump
 *.log
 *.sqlite
 # hasil build SPA di VM-frontend
