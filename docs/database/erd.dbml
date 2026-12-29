@@ -1,0 +1,207 @@
+Project RunAdapt {
+  database_type: 'PostgreSQL'
+}
+
+Table users {
+  "id" bigint [pk, increment]
+  "name" varchar(255) [not null]
+  "email" varchar(255) [unique, not null]
+  "email_verified_at" timestamp [null]
+  "password" varchar(255) [not null]
+  "remember_token" varchar(100) [null]
+  "created_at" timestamp [null]
+  "updated_at" timestamp [null]
+  "role" varchar(255) [default: 'user', not null, note: 'CHECK: user / admin']
+}
+
+Table password_reset_tokens {
+  "email" varchar(255) [pk]
+  "token" varchar(255) [not null]
+  "created_at" timestamp [null]
+}
+
+Table sessions {
+  "id" varchar(255) [pk]
+  "user_id" bigint [null]
+  "ip_address" varchar(45) [null]
+  "user_agent" text [null]
+  "payload" text [not null]
+  "last_activity" integer [not null]
+  indexes {
+    user_id
+    last_activity
+  }
+}
+
+Table cache {
+  "key" varchar(255) [pk]
+  "value" text [not null]
+  "expiration" bigint [not null]
+  indexes {
+    expiration
+  }
+}
+
+Table cache_locks {
+  "key" varchar(255) [pk]
+  "owner" varchar(255) [not null]
+  "expiration" bigint [not null]
+  indexes {
+    expiration
+  }
+}
+
+Table jobs {
+  "id" bigint [pk, increment]
+  "queue" varchar(255) [not null]
+  "payload" text [not null]
+  "attempts" smallint [not null]
+  "reserved_at" integer [null]
+  "available_at" integer [not null]
+  "created_at" integer [not null]
+  indexes {
+    queue
+  }
+}
+
+Table job_batches {
+  "id" varchar(255) [pk]
+  "name" varchar(255) [not null]
+  "total_jobs" integer [not null]
+  "pending_jobs" integer [not null]
+  "failed_jobs" integer [not null]
+  "failed_job_ids" text [not null]
+  "options" text [null]
+  "cancelled_at" integer [null]
+  "created_at" integer [not null]
+  "finished_at" integer [null]
+}
+
+Table failed_jobs {
+  "id" bigint [pk, increment]
+  "uuid" varchar(255) [unique, not null]
+  "connection" varchar(255) [not null]
+  "queue" varchar(255) [not null]
+  "payload" text [not null]
+  "exception" text [not null]
+  "failed_at" timestamp [default: `now()`, not null]
+  indexes {
+    (connection, queue, failed_at)
+  }
+}
+
+Table personal_access_tokens {
+  "id" bigint [pk, increment]
+  "tokenable_type" varchar(255) [not null]
+  "tokenable_id" bigint [not null]
+  "name" text [not null]
+  "token" varchar(64) [unique, not null]
+  "abilities" text [null]
+  "last_used_at" timestamp [null]
+  "expires_at" timestamp [null]
+  "created_at" timestamp [null]
+  "updated_at" timestamp [null]
+  indexes {
+    (tokenable_type, tokenable_id)
+    expires_at
+  }
+}
+
+Table runner_profiles {
+  "id" bigint [pk, increment]
+  "user_id" bigint [unique, not null]
+  "track" varchar(255) [not null, note: 'CHECK: kompetisi / health / recovery']
+  "level" varchar(255) [not null, note: 'CHECK: pemula / menengah / lanjut']
+  "sessions_per_week" smallint [not null]
+  "recovery_cleared" boolean [null]
+  "onboarded_at" timestamp [null]
+  "created_at" timestamp [null]
+  "updated_at" timestamp [null]
+}
+
+Table training_plans {
+  "id" bigint [pk, increment]
+  "user_id" bigint [not null]
+  "track" varchar(255) [not null, note: 'CHECK: kompetisi / health / recovery']
+  "level" varchar(255) [not null, note: 'CHECK: pemula / menengah / lanjut']
+  "start_date" date [not null]
+  "weeks" smallint [default: 4, not null]
+  "status" varchar(255) [default: 'active', not null, note: 'CHECK: active / archived']
+  "created_at" timestamp [null]
+  "updated_at" timestamp [null]
+  indexes {
+    (user_id, status)
+  }
+}
+
+Table plan_sessions {
+  "id" bigint [pk, increment]
+  "training_plan_id" bigint [not null]
+  "scheduled_date" date [not null]
+  "type" varchar(255) [not null, note: 'CHECK: easy / interval / long / recovery / rest']
+  "target_distance_km" decimal(5,2) [null]
+  "target_duration_min" smallint [null]
+  "intensity" varchar(255) [not null, note: 'CHECK: low / moderate / high']
+  "status" varchar(255) [default: 'planned', not null, note: 'CHECK: planned / done / skipped / adjusted']
+  "created_at" timestamp [null]
+  "updated_at" timestamp [null]
+  indexes {
+    (training_plan_id, scheduled_date)
+  }
+}
+
+Table run_logs {
+  "id" bigint [pk, increment]
+  "user_id" bigint [not null]
+  "plan_session_id" bigint [null]
+  "run_date" date [not null]
+  "distance_km" decimal(5,2) [not null]
+  "duration_min" smallint [not null]
+  "rpe" smallint [not null]
+  "source" varchar(255) [default: 'manual', not null, note: 'CHECK: manual']
+  "created_at" timestamp [null]
+  "updated_at" timestamp [null]
+  indexes {
+    (user_id, run_date)
+  }
+}
+
+Table daily_checkins {
+  "id" bigint [pk, increment]
+  "user_id" bigint [not null]
+  "checkin_date" date [not null]
+  "sleep_hours" decimal(3,1) [not null]
+  "fatigue" smallint [not null]
+  "pain" smallint [not null]
+  "available_minutes" smallint [not null]
+  "created_at" timestamp [null]
+  "updated_at" timestamp [null]
+  indexes {
+    (user_id, checkin_date) [unique]
+  }
+}
+
+Table adaptation_events {
+  "id" bigint [pk, increment]
+  "user_id" bigint [not null]
+  "plan_session_id" bigint [null]
+  "rule_code" varchar(10) [not null]
+  "action" varchar(255) [not null, note: 'CHECK: progress / hold / deload / regress / rest']
+  "reason" text [not null]
+  "before" json [null]
+  "after" json [null]
+  "created_at" timestamp [null]
+  "updated_at" timestamp [null]
+  indexes {
+    (user_id, created_at)
+  }
+}
+
+Ref: users.id - runner_profiles.user_id [delete: cascade]
+Ref: users.id < training_plans.user_id [delete: cascade]
+Ref: training_plans.id < plan_sessions.training_plan_id [delete: cascade]
+Ref: users.id < run_logs.user_id [delete: cascade]
+Ref: plan_sessions.id < run_logs.plan_session_id [delete: set null]
+Ref: users.id < daily_checkins.user_id [delete: cascade]
+Ref: users.id < adaptation_events.user_id [delete: cascade]
+Ref: plan_sessions.id < adaptation_events.plan_session_id [delete: set null]
