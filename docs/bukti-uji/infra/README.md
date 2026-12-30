@@ -50,25 +50,29 @@ Pada 29 Desember 2026, penguji memanggil `GET /api/health` melalui tiga jalur de
 VM-frontend berhasil menjangkau backend. Laptop di rumah hanya berhasil melalui frontend pada percobaan ini. Uji dari perangkat lain di LAN lab masih diperlukan untuk memverifikasi akses dari LAN. Hasil ini belum mengidentifikasi penyebab timeout.
 
 Salinan V14 dan V15 cocok dengan sumber berdasarkan SHA-256.
+
 ## Lampiran pengujian #19
 
-Penguji menyimpan PNG asli di laptop. Cocokkan nama dan SHA-256 saat menyiapkan lampiran. Untuk publikasi, buat salinan yang menyamarkan akun terminal, alamat jaringan dan elemen browser pribadi. Simpan kode bukti, waktu uji, status dan nama layanan agar hasil dapat dicocokkan dengan tabel.
+Klik kode untuk membuka salinan publik. Blok hitam menutup akun, alamat jaringan, bagian desktop pribadi dan keluaran di luar putaran uji. Penguji menyimpan sumber secara terpisah. Kolom SHA-256 mengacu pada sumber sebelum penyamaran.
 
-| Kode | Berkas lokal | SHA-256 berkas asli |
+| Salinan publik | Berkas lokal | SHA-256 berkas asli |
 |---|---|---|
-| V2 | V2-normal.png | `02e0d704f3dc3fd43b353209cb202fee5f4bfe39c1ed1b7f2fce66336dc063f0` |
-| V3 | V3-failover.png | `bb0115183f5a893ea12171f176d76d5bb255b9196c4c00cf0c3fce5e61f9cc3b` |
-| V4 | V4-pemulihan.png | `a799190060cfa7054ba998f5c67687254bb6edc45fab4a4710c4a0dd78e2ad34` |
-| V12 | V12-vm-frontend.png | `6c42c8e5a0f4d8b3f2e6d8eacb87f64ad539ab0b913a6f41b9f250c1fd0a4f41` |
-| V13 | V13-vm-backend.png | `f621c6819eee5c943c2f1f4c2ae02380f80b2105ff24cf6762cf38f2200d74cf` |
-| V14 | V14-akses-laptop.png | `ff3715e11dde42f6f50a0dd6f130e33ce284a70e16095e304cedd2c9e956168a` |
-| V15 | V15-akses-frontend.png | `52109823d25824b17cd238ed456d5cef6a26b8ed629f9d7c759bbf94e9864767` |
-| V31 | V31-backend-normal.png | `b0a39544e05ed56f67164cae5989bd641ae6b679a8704bba40d995551af02c8e` |
-| V32 | V32-failover-app1.png | `0e61b475e075a72604755adf8dcdd471c9a68c9a20159f43278c6a78b6b974ea` |
-| V33 | V33-pemulihan-app1.png | `4a53271863722cced7f1e36e3b928b7e67423abddcfe96119ba0a2445cddef2f` |
+| [V2](V2.png) | V2-normal.png | `02e0d704f3dc3fd43b353209cb202fee5f4bfe39c1ed1b7f2fce66336dc063f0` |
+| [V3](V3.png) | V3-failover.png | `bb0115183f5a893ea12171f176d76d5bb255b9196c4c00cf0c3fce5e61f9cc3b` |
+| [V4](V4.png) | V4-pemulihan.png | `a799190060cfa7054ba998f5c67687254bb6edc45fab4a4710c4a0dd78e2ad34` |
+| [V12](V12.png) | V12-vm-frontend.png | `6c42c8e5a0f4d8b3f2e6d8eacb87f64ad539ab0b913a6f41b9f250c1fd0a4f41` |
+| [V13](V13.png) | V13-vm-backend.png | `f621c6819eee5c943c2f1f4c2ae02380f80b2105ff24cf6762cf38f2200d74cf` |
+| [V14](V14.png) | V14-akses-laptop.png | `ff3715e11dde42f6f50a0dd6f130e33ce284a70e16095e304cedd2c9e956168a` |
+| [V15](V15.png) | V15-akses-frontend.png | `52109823d25824b17cd238ed456d5cef6a26b8ed629f9d7c759bbf94e9864767` |
+| [V31](V31.png) | V31-backend-normal.png | `b0a39544e05ed56f67164cae5989bd641ae6b679a8704bba40d995551af02c8e` |
+| [V32](V32.png) | V32-failover-app1.png | `0e61b475e075a72604755adf8dcdd471c9a68c9a20159f43278c6a78b6b974ea` |
+| [V33](V33.png) | V33-pemulihan-app1.png | `4a53271863722cced7f1e36e3b928b7e67423abddcfe96119ba0a2445cddef2f` |
 
-### Bukti tambahan yang diperlukan sebelum penutupan
+### Pemeriksaan sebelum penutupan
 
 - [x] Rekam status Compose dan respons terminal saat normal, failover dan pemulihan (V31-V33).
-- [ ] Uji dari perangkat lain di LAN lab dan bandingkan hasilnya dengan V14.
-- [ ] Lampirkan lima kategori screenshot yang sudah diperiksa untuk publikasi dan minta satu anggota tim meninjau bukti.
+- [x] Lampirkan status layanan dan firewall kedua VM (V12-V13), pengujian dari laptop (V2-V4 dan V14) serta akses dari VM-frontend (V15).
+- [ ] Uji dari perangkat lain di LAN lab dan bandingkan dengan V14. Pastikan perangkat memakai alamat bridged frontend dan catat jalur yang dipakai. Buka aplikasi, lalu buka `/uji.html` dan kirim 10 permintaan. Rekam penghitung, respons terakhir dan waktu. Jika gagal, catat juga galatnya.
+- [ ] Minta satu anggota tim memeriksa lima kategori bukti, keterbacaan hasil dan privasi sebelum merge.
+
+Samarkan alamat di bilah URL, akun dan elemen pribadi pada bukti tambahan. Simpan waktu, nama layanan dan hasil asli agar penguji lain bisa memeriksanya.
