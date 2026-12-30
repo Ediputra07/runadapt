@@ -65,16 +65,20 @@ Jika restore gagal, catat pesan setelah menyamarkan identitas proyek. Cek eksten
 | Lingkungan | users asal → hasil | training_plans asal → hasil | Hasil |
 |---|---:|---:|---|
 | Laptop, PostgreSQL 17.10, klien native, dua tabel sintetis dengan FK | 2 → 2 | 3 → 3 | Lulus dengan pg_restore --schema=public. Uji versi klien berbeda ditolak. Arsip diabaikan Git. |
-| Supabase → container PostgreSQL lokal | Menunggu operator | Menunggu operator | Lampirkan bukti uji pemilik database sebelum menutup #23. |
+| Supabase → container PostgreSQL 17.12 lokal | 42 → 42 | 40 → 40 | Lulus. pg_restore selesai dengan kode 0. |
 
 Arsip mencakup skema public. Untuk pemulihan layanan secara menyeluruh, tim perlu menyiapkan konfigurasi aplikasi, kebijakan akses, layanan Supabase di luar skema ini dan strategi penyimpanan salinan secara terpisah.
 
 ### Bukti ringkas untuk #23
 
-Pemilik database mengisi satu baris per percobaan di issue. Tulis `belum diukur` untuk nilai yang belum tersedia. Lampirkan hasil kedua kueri hitung yang sudah disamarkan. Periksa juga kode keluar pg_restore sebelum menilai hasil.
+Untuk pengujian berikutnya, isi satu baris per percobaan di issue. Tulis `belum diukur` untuk nilai yang belum tersedia. Lampirkan hasil kedua kueri hitung yang sudah disamarkan. Periksa juga kode keluar pg_restore sebelum menilai hasil.
 
 | Tanggal WIB dan revisi | Mayor server / klien | users asal / lokal | training_plans asal / lokal | Status restore | Selisih dan tindak lanjut |
 |---|---|---|---|---|---|
-| Belum diuji pada Supabase | Belum diukur | Belum diukur | Belum diukur | Menunggu operator | Catat bila ada penulisan selama backup. |
+| 30 Desember 2026, 6865135 | 17 / 17 | 42 / 42 | 40 / 40 | Berhasil | Selisih hitungan kedua tabel nol. |
+
+Pada 30 Desember 2026, [hasil kueri Supabase](supabase-hitungan.png) pukul 11.35 WIB menunjukkan PostgreSQL 17.12. Tim membuat arsip skema `public` pukul 12.19 WIB dengan pg_dump 17.12. Ada jeda sekitar 45 menit antara kueri dan pencadangan. Aktivitas penulisan selama jeda itu belum diketahui.
+
+Pukul 12.21 WIB, pg_restore 17.12 memulihkan arsip ke database baru dalam container PostgreSQL 17.12 tanpa jaringan. Direktori data memakai tmpfs. Setelah kedua hitungan dicatat, container sementara dihentikan. Lihat [ringkasan log pemulihan lokal](restore-lokal.png).
 
 Bila angka berbeda, cek apakah data berubah saat pencadangan dan ulangi dalam jendela tanpa penulisan yang disepakati. Dua jumlah yang sama hanya membuktikan kecocokan hitungan kedua tabel. Gunakan [pemeriksaan ERD](README.md#pemeriksaan-otomatis) pada hasil restore untuk memeriksa struktur tanpa mengungkap baris pengguna.
