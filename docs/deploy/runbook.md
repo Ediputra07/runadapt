@@ -25,7 +25,7 @@ for i in 1 2 3 4; do
 done
 ```
 
-Periksa HTTP 200, `database` bernilai `ok` dan kemunculan kedua nama instance. Ulangi bila koneksi awal lambat. Jika database tetap error, gunakan tabel diagnosis di bawah.
+Periksa HTTP 200, `database` bernilai `ok` dan kemunculan kenama kedua instance. Ulangi bila koneksi awal lambat. Jika database tetap error, gunakan tabel diagnosis di bawah.
 
 ## 2. Nyalakan frontend
 
@@ -94,4 +94,18 @@ Selesaikan rekaman dan pastikan tidak ada penguji aktif. Sebelum batas operasion
 
 ## Uji serah terima #18
 
-Pada 29 Desember penguji melaporkan health lewat kedua VM, pembagian beban dan putaran Postman yang lulus. Minta anggota kedua mengikuti panduan dari awal tanpa arahan lisan. Catat tanggal, operator, dua nama instance, hasil health, kendala dan waktu kedua VM selesai dimatikan. Verifikasi mandiri ini masih menunggu pelaksanaan.
+Pada 29 Desember penguji melaporkan health lewat kedua VM, pembagian beban dan putaran Postman yang lulus. Minta anggota kedua mengikuti panduan dari awal tanpa arahan lisan. Catat tanggal, operator, nama kedua instance, hasil health, kendala dan waktu kedua VM selesai dimatikan. Verifikasi mandiri ini masih menunggu pelaksanaan.
+
+### Hasil operator kedua
+
+Operator kedua mengisi tabel ini di komentar #18 setelah mengikuti panduan tanpa arahan lisan. Gunakan akun uji. Bila sistem sedang dipakai, jadwalkan tahap daya bersama tim. Catat langkah yang sudah dijalankan dan biarkan tahap lain tertunda.
+
+| Tahap | Bukti yang dicatat |
+|---|---|
+| Mulai | Tanggal, jam WIB, revisi, peran operator kedua dan status awal kedua VM. |
+| Backend | Catat jam mulai, status layanan dari `docker compose ps` dan satu respons HTTP 200 dengan database ok dari setiap instance. |
+| Frontend | Catat jam mulai, status layanan, hasil `nginx -t`, status HTTP beranda dan hasil health lewat frontend. |
+| Perangkat kedua | Gunakan IP bridged terbaru dari langkah 2. Catat apakah aplikasi terbuka dari LAN lab. Buka `/uji.html`, kirim 10 permintaan dan rekam pembagian app1/app2 serta respons terakhir (#19). |
+| Penutupan | Waktu masing-masing VM mencapai Powered Off menurut VirtualBox, kendala, bagian panduan yang perlu diperbaiki dan bukti tersamarkan. |
+
+Uji akses melengkapi bukti #19 jika kedua VM sudah aktif. Untuk #18, anggota kedua juga harus berhasil menyalakan sistem secara mandiri. Catat bila operator perlu dibantu, perbaiki panduan lalu ulangi bagian yang gagal.

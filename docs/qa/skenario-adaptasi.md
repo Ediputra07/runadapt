@@ -47,3 +47,23 @@ R1 dan R3 tidak bisa sama-sama lolos saat check-in hari ini mencatat nyeri di at
 2. Untuk uji API, ambil `GET /api/plans/current` dan `GET /api/adaptations` sebelum input baru. Gunakan `POST /api/checkins`, `POST /api/runs` atau `PATCH /api/sessions/{id}` dengan `status=skipped`. Pastikan permintaan valid dan berhasil sebelum menilai adaptasi.
 3. Bandingkan `adaptation.rule_code`, `action`, `reason`, `before` dan `after` dengan tabel. Muat ulang rencana dan riwayat. Harus ada tepat satu kejadian baru dengan target berstatus `adjusted` untuk kasus positif. Untuk `null`, pastikan tidak ada kejadian baru atau perubahan target. Status `done` dan `skipped` dari input tetap tersimpan.
 4. Catat ID kasus, versi kode, tanggal, hasil aktual dan bukti tersamarkan di PR. Uji unit hanya memeriksa keputusan. Perubahan sesi dan data tersimpan perlu diverifikasi lewat [layanan adaptasi](../../backend/app/Services/AdaptationService.php) dan API.
+
+## Catatan reviewer #25
+
+Buka PR #27 dan perbaikan kueri #45 di GitHub RunAdapt. Catat commit yang ditinjau dan revisi yang diuji ulang. Untuk memeriksa perubahan terkini, gunakan SQLite dalam memori sesuai phpunit.xml di laptop, setelah memastikan konfigurasi Laravel tidak di-cache.
+
+```bash
+cd backend
+APP_ENV=testing DB_CONNECTION=sqlite DB_DATABASE=:memory: DB_URL='' php vendor/bin/phpunit --do-not-cache-result --filter 'ActivityContractTest|AdaptationRulesTest|DemoScenarioSeederTest'
+```
+
+| Fokus review | Bukti yang perlu dicocokkan |
+|---|---|
+| Kueri | Periksa pemuatan relasi dan operasi penyimpanan batch. Bandingkan eksekusi R3 dan R4 dengan perubahan #45. |
+| Batas | Cek batas bawah dan atas RPE, kelelahan dan nyeri sesuai kontrak API dan penolakan check-in kedua pada tanggal yang sama untuk pemilik yang sama. |
+| Kepemilikan | Periksa respons pengguna kedua saat mencoba mencatat atau melewati sesi milik pelari lain. Pastikan data pemilik tetap sama. |
+| Postman | Cantumkan environment lokal, tanggal, commit, jumlah tes lulus dan gagal, serta tautan bukti Run collection milik reviewer. |
+
+Pada 30 Desember, pengujian lokal kode 6865135 dengan PHPUnit dan SQLite dalam memori menghasilkan 28 tes terpilih lulus (145 asersi). Pengujian lengkap meluluskan 30 tes (147 asersi). Reviewer tetap perlu memeriksa hasil Postman dan diff.
+
+Reviewer mencatat keputusan **Approve** atau **Request changes** disertai alasan teknis, lokasi kode dan temuan yang masih terbuka. Jika PR sudah digabung, catat tinjauan susulan dengan tanggal sebenarnya di #25 dan tautkan hasilnya ke PR. Tandai dengan jelas bila hasil berlaku hanya untuk main terbaru.
