@@ -14,6 +14,18 @@ Dalam tiga putaran, kedua penghitung mencatat total 30 respons, masing-masing 10
 
 Ketiga PNG berasal dari laptop penguji. Waktu pada tabel mengikuti respons API. Waktu tangkapan layar berturut-turut 04:06:30, 04:08:02 dan 04:09:16 WIB. Salinan lokal cocok dengan berkas asli berdasarkan SHA-256.
 
+## Uji terminal VM-backend, 30 Desember 2026
+
+Penguji mengirim permintaan ke `http://localhost/api/health` melalui Nginx di VM-backend. Waktu berikut berasal dari respons pertama dan terakhir dalam setiap putaran (WIB). Penguji memeriksa status HTTP dan nilai `database` pada setiap respons.
+
+| Bukti | Waktu | Kondisi | app1 | app2 | HTTP 200 dan database ok |
+|---|---|---|---:|---:|---:|
+| V31 | 07.21.34-07.21.49 | Ketiga container aktif | 3 | 3 | 6/6 |
+| V32 | 07.24.16-07.24.30 | app1 berhenti, app2 dan lb tetap aktif | 0 | 10 | 10/10 |
+| V33 | 07.26.29-07.26.50 | app1 kembali aktif bersama app2 dan lb | 5 | 5 | 10/10 |
+
+Saat app1 berhenti, app2 melayani seluruh permintaan uji. Di akhir V32, Compose menyalakan kembali app1. Pada V33, app1 menjawab permintaan pertama dan kedua instance bergantian melayani sepuluh permintaan. Pengujian ini mencakup 26 permintaan health ke load balancer backend. Jalur melalui VM-frontend diuji terpisah pada V2-V4.
+
 ## Status container dan firewall kedua VM (#19)
 
 | Bukti lokal | Hasil Docker Compose | Port yang dipublikasikan ke host |
@@ -51,9 +63,12 @@ Penguji menyimpan PNG asli di laptop. Cocokkan nama dan SHA-256 saat menyiapkan 
 | V13 | V13-vm-backend.png | `f621c6819eee5c943c2f1f4c2ae02380f80b2105ff24cf6762cf38f2200d74cf` |
 | V14 | V14-akses-laptop.png | `ff3715e11dde42f6f50a0dd6f130e33ce284a70e16095e304cedd2c9e956168a` |
 | V15 | V15-akses-frontend.png | `52109823d25824b17cd238ed456d5cef6a26b8ed629f9d7c759bbf94e9864767` |
+| V31 | V31-backend-normal.png | `b0a39544e05ed56f67164cae5989bd641ae6b679a8704bba40d995551af02c8e` |
+| V32 | V32-failover-app1.png | `0e61b475e075a72604755adf8dcdd471c9a68c9a20159f43278c6a78b6b974ea` |
+| V33 | V33-pemulihan-app1.png | `4a53271863722cced7f1e36e3b928b7e67423abddcfe96119ba0a2445cddef2f` |
 
 ### Bukti tambahan yang diperlukan sebelum penutupan
 
-- [ ] Rekam terminal VM-backend selama uji normal, perpindahan layanan dan pemulihan. Tampilkan status Compose dan nama instance dari setiap respons. Gunakan langkah failover di [panduan backend](../../../deploy/vm-backend/README.md#pengujian) hanya dalam sesi demo yang disepakati tim.
+- [x] Rekam status Compose dan respons terminal saat normal, failover dan pemulihan (V31-V33).
 - [ ] Uji dari perangkat lain di LAN lab dan bandingkan hasilnya dengan V14.
 - [ ] Lampirkan lima kategori screenshot yang sudah diperiksa untuk publikasi dan minta satu anggota tim meninjau bukti.
