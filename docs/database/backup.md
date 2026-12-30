@@ -68,3 +68,13 @@ Jika restore gagal, catat pesan setelah menyamarkan identitas proyek. Cek eksten
 | Supabase → container PostgreSQL lokal | Menunggu operator | Menunggu operator | Lampirkan bukti uji pemilik database sebelum menutup #23. |
 
 Arsip mencakup skema public. Untuk pemulihan layanan secara menyeluruh, tim perlu menyiapkan konfigurasi aplikasi, kebijakan akses, layanan Supabase di luar skema ini dan strategi penyimpanan salinan secara terpisah.
+
+### Bukti ringkas untuk #23
+
+Pemilik database mengisi satu baris per percobaan di issue. Tulis `belum diukur` untuk nilai yang belum tersedia. Lampirkan hasil kedua kueri hitung yang sudah disamarkan. Periksa juga kode keluar pg_restore sebelum menilai hasil.
+
+| Tanggal WIB dan revisi | Mayor server / klien | users asal / lokal | training_plans asal / lokal | Status restore | Selisih dan tindak lanjut |
+|---|---|---|---|---|---|
+| Belum diuji pada Supabase | Belum diukur | Belum diukur | Belum diukur | Menunggu operator | Catat bila ada penulisan selama backup. |
+
+Bila angka berbeda, cek apakah data berubah saat pencadangan dan ulangi dalam jendela tanpa penulisan yang disepakati. Dua jumlah yang sama hanya membuktikan kecocokan hitungan kedua tabel. Gunakan [pemeriksaan ERD](README.md#pemeriksaan-otomatis) pada hasil restore untuk memeriksa struktur tanpa mengungkap baris pengguna.
