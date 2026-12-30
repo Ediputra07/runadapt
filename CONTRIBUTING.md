@@ -42,7 +42,7 @@ git switch -c feat/checkin-api
 | `feat/` | fitur baru | `feat/checkin-api` |
 | `fix/` | perbaikan bug | `fix/login-token` |
 | `docs/` | dokumentasi | `docs/diagram-deployment` |
-| `chore/` | konfigurasi, Docker, deployment | `chore/compose-vm-db` |
+| `chore/` | konfigurasi, Docker, deployment | `chore/compose-backend` |
 
 Tidak ada branch `dev`. Semua branch fitur langsung ke `main` lewat pull request.
 
@@ -54,7 +54,7 @@ Format: `<jenis>: <ringkasan>`, huruf kecil, tanpa titik di akhir.
 feat: tambah endpoint check-in harian
 fix: perbaiki validasi RPE di atas 10
 docs: tambah diagram arsitektur deployment
-chore: tambah docker-compose untuk vm-db
+chore: perbarui konfigurasi Nginx backend
 ```
 
 Commit sering tidak masalah. Semua commit di satu PR akan digabung jadi satu saat merge.
@@ -111,7 +111,6 @@ git push origin v0.1-skeleton
 
 ## 8. Dokumentasi dan bukti uji
 
-- Notulen rapat: `docs/rapat/YYYY-MM-DD.md`.
 - Screenshot pengujian ditempel di PR terkait. Ini sumber utama bahan laporan.
 - Setiap anggota menulis dokumentasi bagian teknis yang ia kerjakan di `docs/`.
 

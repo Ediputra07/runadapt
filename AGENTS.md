@@ -10,7 +10,7 @@ Bukan alat medis.
 |---|---|---|
 | Edi | Backend/API Lead | `backend/` |
 | Adimas | Frontend | `frontend/` |
-| Farhan | Database | `database/` |
+| Farhan | Database | `backend/database/` dan `docs/database/` |
 | Alan | Cloud/DevOps | `deploy/` |
 | Jihar | System Analyst & QA | `docs/` |
 
@@ -18,7 +18,7 @@ Bukan alat medis.
 Browser -> VM-frontend (Nginx, container; `/api/` diteruskan) -> VM-backend (Nginx LB -> app1, app2) -> PostgreSQL di Supabase.
 - VM VirtualBox di PC lab. VM-backend hanya di jaringan host-only.
 - Backend: Laravel + Sanctum, PHP 8.4, Docker Compose.
-- README di root masih menggambarkan rancangan awal (DB di VM terpisah). Itu basi.
+- Konfigurasi aktif ada di deploy/vm-frontend dan deploy/vm-backend. Diagram di docs/deploy menjelaskan peran Supabase.
 
 ## Sumber kebenaran
 | Topik | File |

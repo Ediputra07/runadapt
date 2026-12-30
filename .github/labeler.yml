@@ -10,7 +10,9 @@ backend:
 
 db:
   - changed-files:
-      - any-glob-to-any-file: 'database/**'
+      - any-glob-to-any-file:
+          - 'backend/database/**'
+          - 'docs/database/**'
 
 deploy:
   - changed-files:
@@ -18,6 +20,7 @@ deploy:
           - 'deploy/**'
           - '**/Dockerfile'
           - '**/docker-compose*.yml'
+          - '**/compose.yml'
           - '.github/workflows/**'
 
 docs:

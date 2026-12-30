@@ -4,7 +4,7 @@
 
 Proyek akhir mata kuliah **Cloud Computing** · Kelompok 3 · Sistem Informasi, Universitas Trunojoyo Madura
 
-> Status: **setup awal**. Stack dan penyedia cloud belum final.
+> Deployment lab memakai dua VM VirtualBox dan PostgreSQL di Supabase.
 > Dibuat untuk keperluan akademik, **bukan alat medis**.
 
 ---
@@ -25,40 +25,42 @@ Proyek akhir mata kuliah **Cloud Computing** · Kelompok 3 · Sistem Informasi, 
 |---|---|---|
 | Edi | Backend/API Lead | `backend/` |
 | Adimas | Frontend Developer | `frontend/` |
-| Farhan | Database Engineer | `database/` |
+| Farhan | Database Engineer | `backend/database/` dan `docs/database/` |
 | Alan | Cloud/DevOps Engineer | `deploy/` |
 | Jihar | System Analyst & QA Lead | `docs/` |
 
 ## Persyaratan proyek
 
-Dari ketentuan dosen. Dicentang setelah ada bukti pengujian.
-
-- [ ] Arsitektur SPA dengan frontend, backend, dan database
-- [ ] Frontend terpisah dari backend (minimal VM berbeda, boleh layanan cloud berbeda)
-- [ ] Backend minimal **2 instance** application server dalam **container**
-- [ ] Database pada **VM berbeda**, dijalankan sebagai **container**
-- [ ] Dokumentasi arsitektur aplikasi, arsitektur deployment, dan konfigurasi
-- [ ] Screenshot hasil pengujian
-- [ ] Presentasi dan demo live
+| Kriteria | Implementasi dan bukti |
+|---|---|
+| SPA dengan database | Dasbor Next.js memanggil [API Laravel](docs/api/README.md). API menyimpan hasil latihan di PostgreSQL. |
+| Frontend dan backend terpisah | [Dua VM di VirtualBox](docs/deploy/arsitektur.md) berkomunikasi melalui jaringan host-only. |
+| Dua instance dalam container | [Hasil pengujian](docs/qa/bukti-load-balancing.md) menunjukkan app2 melayani 10 dari 10 permintaan health ketika app1 dihentikan. |
+| Database terpisah | Rancangan awal meminta VM database dengan container. Menurut tim, dosen mengizinkan PostgreSQL terkelola di Supabase sebagai alternatif. Lihat [ERD](docs/database/README.md) dan [panduan backup](docs/database/backup.md). |
+| Pengujian aplikasi | [Bukti di lab](docs/bukti-uji/infra/README.md) dan [skenario R1–R4](docs/qa/skenario-adaptasi.md). |
 
 ## Arsitektur
 
 Browser menjalankan SPA Next.js dari Nginx di VM-frontend. Permintaan `/api/` diteruskan melalui jaringan host-only ke Nginx di VM-backend. Load balancer membagi permintaan ke dua container Laravel yang memakai PostgreSQL di Supabase.
 
-[Diagram dan konfigurasi deployment](docs/deploy/arsitektur.md) ? [Panduan operasi lab](docs/deploy/runbook.md)
+[Diagram dan konfigurasi deployment](docs/deploy/arsitektur.md) dan [panduan operasi lab](docs/deploy/runbook.md)
 
 ## Struktur repository
 
 ```
 .
-├── frontend/              SPA
-├── backend/               REST API + Dockerfile
-├── database/              skrip init, seed, catatan skema
+├── frontend/              SPA Next.js
+├── backend/               API Laravel dan Dockerfile
+│   └── database/           migrasi, factory dan seeder
 ├── deploy/
-│   ├── vm-backend/        docker-compose: 2 instance backend + reverse proxy
-│   └── vm-db/             docker-compose: database
+│   ├── vm-frontend/        Nginx untuk SPA dan proxy API
+│   ├── vm-backend/         Nginx dan dua instance Laravel
+│   └── scripts/            skrip backup PostgreSQL
 ├── docs/
-│   └── rapat/             notulen rapat
+│   ├── database/           ERD dan panduan pemulihan
+│   ├── deploy/             arsitektur dan panduan operasi
+│   ├── bukti-uji/          tangkapan layar yang sudah disamarkan
+│   └── qa/                 skenario uji dan panduan demo
 ├── .github/               template issue/PR, CODEOWNERS, workflow
 ├── .env.example           daftar variabel lingkungan (tanpa nilai rahasia)
 └── CONTRIBUTING.md        aturan kerja tim
@@ -66,14 +68,33 @@ Browser menjalankan SPA Next.js dari Nginx di VM-frontend. Permintaan `/api/` di
 
 ## Menjalankan secara lokal
 
-Prasyarat: Git dan Docker (Docker Desktop + WSL2 di Windows), atau GitHub Codespaces.
+Siapkan PHP dengan ekstensi PDO SQLite, Composer, Node.js dan npm. Periksa [versi PHP dari Composer](backend/composer.json) dan [dependensi frontend](frontend/package.json). Contoh di bawah memakai Git Bash dari root repo.
+
+**Terminal pertama, API.** Siapkan hanya basis data SQLite lokal milik pengembang.
 
 ```bash
-git clone https://github.com/Ediputra07/runadapt.git
-cd runadapt
-cp .env.example .env      # isi nilainya, minta ke tim lewat kanal privat
-# perintah menjalankan menyusul setelah stack ditetapkan
+cd backend
+composer install
+test -f .env || cp .env.example .env
+test -f database/database.sqlite || touch database/database.sqlite
 ```
+
+Pastikan koneksi di lingkungan lokal memakai SQLite dan mengarah ke berkas tersebut. Jika kunci aplikasi lokal belum ada, ikuti panduan Laravel untuk membuatnya. Periksa koneksi sebelum menjalankan perintah berikut di laptop. Jangan menjalankan migrasi di VM lab.
+
+```bash
+php artisan migrate --database=sqlite
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+**Terminal kedua, SPA.** Jalankan dari root repo.
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Buka http://localhost:3000 dan periksa http://127.0.0.1:8000/api/health. Saat pengembangan, Next.js meneruskan panggilan /api/ ke Laravel lokal. Panduan deployment tersedia untuk [VM-frontend](deploy/vm-frontend/README.md) dan [VM-backend](deploy/vm-backend/README.md).
 
 ## Kontribusi
 
@@ -85,9 +106,7 @@ Baca **[CONTRIBUTING.md](CONTRIBUTING.md)** sebelum mulai. Ringkasnya:
 
 ## Tautan
 
-| Apa | Tautan |
-|---|---|
-| Papan tugas (GitHub Projects) | _isi tautan_ |
-| Dokumen kebutuhan (SRS) | _isi tautan Google Drive_ |
-| Aplikasi (frontend) | _menyusul_ |
-| API (backend) | _menyusul_ |
+- [Kontrak REST API dan koleksi Postman](docs/api/README.md)
+- [Diagram basis data](docs/database/README.md)
+- [Panduan demo adaptasi](docs/qa/demo-adaptasi.md)
+- [Bukti pembagian beban dan pemulihan](docs/qa/bukti-load-balancing.md)
