@@ -4,11 +4,12 @@
 # Default: semua file
 *                       @Ediputra07
 
-frontend/               @adimas755’s
+frontend/               @adimas755
 backend/                @Ediputra07
-database/               @farhanayyasi @Ediputra07
 deploy/                 @Alssfraby
-docs/                   @nailujihar's
+1@nailuljihar
+backend/database/       @farhanayyasi @Ediputra07
+docs/database/          @farhanayyasi @Ediputra07
 
 # Dockerfile dan workflow diperiksa DevOps
 **/Dockerfile           @Alssfraby
