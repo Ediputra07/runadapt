@@ -12,5 +12,8 @@ Terakhir diperbarui 31 Desember 2026
 
 ## Pemeliharaan
 
+- PR #50 sudah masuk `main`. Ruleset `protect-main` aktif dengan satu persetujuan dan squash merge. Tinjau #54 dan #56 lebih dulu. #58 gagal lint karena dukungan TypeScript 7 di typescript-eslint. Uji image backend pada versi PHP yang diusulkan #52 sebelum memutuskan upgrade.
+- Workflow Label PR mengalami `startup_failure` pada #51 hingga #58. Periksa label pada PR internal dan pastikan job label dilewati pada PR Dependabot.
+
 - Branch `chore/pemeliharaan-repo` menambahkan [panduan pemeliharaan](PEMELIHARAAN.md), CI, Dependabot, tes token dan pembaruan dependensi. Hasil lokal pada 31 Desember meliputi PHPUnit 32 tes dan 159 asersi lulus, lint frontend, build SPA dan dua tes ekspor lulus. Audit Composer dan npm melaporkan nol temuan saat diuji.
 - Periksa CI dan minta satu persetujuan sebelum squash merge. Perubahan ini belum diuji di VM. Saat rilis berikutnya, ikuti panduan [backend](../deploy/vm-backend/README.md) dan [frontend](../deploy/vm-frontend/README.md), lalu uji kembali health, navigasi dan autentikasi.

@@ -19,6 +19,7 @@ Mulai dari [status](STATUS.md) dan [runbook lab](deploy/runbook.md). Catat hash 
 - **Laravel:** dari backend, jalankan `composer validate --strict --no-check-publish`, `composer audit --locked`, lalu [tes lokal](../backend/README.md#pengujian). Periksa cakupan paket yang berubah pada composer.lock. Jangan memperbarui paket langsung di VM.
 - **Next.js:** dari frontend, gunakan `npm ci`, `npm audit` dan [pemeriksaan ekspor](../frontend/README.md#pemeriksaan-produksi). Tinjau perubahan mayor dan dependensi transitif sebelum menyetujui lockfile. Jangan mengatasi konflik dengan pembaruan paksa.
 - **Nginx dan Docker:** periksa image dasar pada [Dockerfile](../backend/Dockerfile) dan kedua file Compose. Untuk perubahan versi, uji sintaks Nginx dan health di lingkungan uji sebelum merencanakan deployment.
+- **Label PR:** cek label sesuai berkas di PR internal. PR dari fork dilewati dan Dependabot memberi label sendiri. Jika gagal, cek event, izin token dan nama label di GitHub.
 - **Actions:** cocokkan hash tindakan dengan rilis pada repo penerbit dan periksa perubahan izin. Workflow yang dapat menulis label hanya membaca metadata PR. Jangan checkout atau menjalankan kode dari branch pengirim di workflow tersebut.
 
 ## Rilis dan pemulihan
@@ -48,4 +49,4 @@ Perintah ini memeriksa tujuan berkas Markdown lokal dan nama berkas privat yang 
 
 Pemilik memeriksa **Settings → Security** untuk peringatan dependensi, pembaruan keamanan, pelaporan privat dan perlindungan saat push. Cek **Insights → Dependency graph → Dependabot** setelah konfigurasi masuk ke branch utama. Pastikan lima ekosistem terdeteksi. Bila direktori atau manifest berpindah, ubah juga konfigurasi Dependabot, labeler dan pemilik kode.
 
-Aturan tim mensyaratkan satu approval dan squash merge. Pastikan jumlah persetujuan pada ruleset main sesuai dengan aturan itu. Jika GitHub belum mewajibkan suatu pemeriksaan, reviewer tetap meninjau hasil job CI terbaru secara manual. Jangan menyamakan keberhasilan pelabelan dengan kelulusan tes.
+Ruleset `protect-main` mewajibkan satu persetujuan dan hanya mengizinkan squash merge. Setelah menggabungkan PR dependensi, periksa konflik dan jalankan kembali CI bila branch lain berubah. Pastikan jumlah persetujuan pada ruleset main sesuai dengan aturan itu. Jika GitHub belum mewajibkan suatu pemeriksaan, reviewer tetap meninjau hasil job CI terbaru secara manual. Jangan menyamakan keberhasilan pelabelan dengan kelulusan tes.
