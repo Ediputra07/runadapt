@@ -2,12 +2,14 @@
   "name": "runadapt",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "postbuild": "node scripts/prepare-static-export.mjs",
     "test:export": "node --experimental-strip-types --test tests/static-export.test.mjs",
-    "start": "next start",
     "lint": "eslint"
   },
   "dependencies": {
@@ -37,6 +39,5 @@
     "eslint-config-next": "16.5.0",
     "tailwindcss": "^4",
     "typescript": "^5"
-  },
-  "packageManager": "pnpm@12.16.1"
+  }
 }

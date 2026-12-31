@@ -1,7 +1,4 @@
-# Memberi label PR otomatis sesuai .github/labeler.yml
-
 name: Label PR
-
 on:
   pull_request_target:
     types: [opened, synchronize, reopened]
@@ -12,8 +9,11 @@ permissions:
 
 jobs:
   label:
-    runs-on: ubuntu-latest
+    # Hanya metadata. Jangan checkout atau menjalankan kode dari kepala PR.
+    if: github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
     steps:
-      - uses: actions/labeler@v5
+      - uses: actions/labeler@b8dd2d9be0f68b860e7dae5dae7d772984eacd6d # v6
         with:
           sync-labels: true

@@ -11,3 +11,14 @@ bootstrap/cache/*.php
 tests
 .git
 .phpunit.result.cache
+
+# Jangan kirim data latihan lokal atau arsip ke build context.
+database/*.sqlite
+database/*.sqlite-*
+database/*.sqlite3
+*.dump
+*.sql.gz
+auth.json
+storage/*.key
+storage/app/private/*
+storage/app/public/*

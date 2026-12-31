@@ -30,8 +30,9 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && typeof window !== 'undefined') {
       logout()
       useAuthStore.getState().clearAuth()
-      if (window.location.pathname !== '/signin') {
-        window.location.href = '/signin'
+      if (window.location.pathname.replace(/\/+$/, '') !== '/signin') {
+        // Muat ulang agar cache data akun sebelumnya ikut hilang saat token ditolak.
+        window.location.replace('/signin/')
       }
     }
     return Promise.reject(error)

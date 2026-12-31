@@ -1,1 +1,8 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Laporkan kerentanan secara privat
+    url: https://github.com/Ediputra07/runadapt/security/advisories/new
+    about: Gunakan akun uji dan singkirkan seluruh kredensial serta data pelari dari laporan.
+  - name: Panduan operasi VM lab
+    url: https://github.com/Ediputra07/runadapt/blob/main/docs/deploy/runbook.md
+    about: Periksa langkah menyalakan VM, diagnosis, deployment dan penutupan.

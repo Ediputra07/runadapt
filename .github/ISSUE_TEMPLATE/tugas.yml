@@ -22,6 +22,7 @@ body:
         - database
         - deploy
         - docs
+        - pemeliharaan dan dependensi
     validations:
       required: true
 

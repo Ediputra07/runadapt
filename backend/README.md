@@ -1,58 +1,36 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# API RunAdapt
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Laravel menyediakan REST API untuk SPA di `frontend/`. Mulai dari [setup laptop](../README.md#mulai-di-laptop). Jalankan perintah berikut di folder `backend/`. PHP lokal memerlukan ekstensi SQLite untuk tes dan PostgreSQL untuk integrasi yang sudah disetujui. Periksa versi dengan `php -v` dan `composer check-platform-reqs`.
 
-## About Laravel
+## Koneksi lokal
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+1. Pada clone bersih, pasang dependensi dari `composer.lock`. Pastikan file lingkungan mengarah ke SQLite milikmu. Jika memakai nama database eksplisit, gunakan path absolut menuju `backend/database/database.sqlite`.
+2. Periksa apakah terminal mewarisi pengaturan database lain. URL koneksi di `DB_URL` dapat mengubah tujuan meskipun nama koneksinya sqlite. Hapus pengaturan eksternal hanya di sesi lokal khusus pengembangan. Jangan mencetak nilai koneksi ke log.
+3. Jika ada konfigurasi lama yang di-cache, bersihkan melalui `php artisan config:clear` di laptop. Gunakan `php artisan about --only=environment` untuk memeriksa lingkungan. Hentikan proses bila alamat tujuan belum jelas.
+4. Setelah memastikan koneksi lokal, ikuti langkah migrasi dan penyajian pada README utama. Buat akun baru lewat SPA. Data demo bersifat opsional. Baca [dampak seeder](../docs/qa/demo-adaptasi.md) sebelum memilih akun.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Pengujian
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Di laptop, dari direktori backend yang bersih:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer validate --strict --no-check-publish
+composer install --prefer-dist --no-interaction
+composer audit --locked
+php vendor/bin/phpunit
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+[Konfigurasi PHPUnit](phpunit.xml) memakai SQLite dalam memori. Jalankan pengujian di shell khusus tanpa konfigurasi database eksternal, tanpa cache konfigurasi lab dan tanpa koneksi Supabase. Kelas dasar tes memeriksa koneksi efektif sebelum Laravel menyegarkan skema dan membuat kunci sementara dalam memori selama tes. Gunakan `php vendor/bin/phpunit --filter AccessTokenTest` untuk memeriksa perilaku Sanctum. Untuk perubahan aturan, jalankan seluruh suite dan cocokkan hasil dengan [skenario uji](../docs/qa/skenario-adaptasi.md).
 
-## Contributing
+## Menelusuri permintaan
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Pertanyaan | Lokasi awal |
+|---|---|
+| Bagaimana masukan diperiksa? | [Rute](routes/api.php) dan [controller](app/Http/Controllers/) |
+| Siapa yang berhak mengakses satu sesi? | [Pengujian kontrak aktivitas](tests/Feature/ActivityContractTest.php) dan filter pemilik pada controller |
+| Apa yang mengubah target sesi? | [Aturan](app/Services/AdaptationRules.php), [penyimpanan](app/Services/AdaptationService.php) dan [konfigurasi](config/adaptation.php) |
+| Bagaimana memeriksa hasil lewat HTTP? | [Contoh API dan panduan Postman](../docs/api/README.md) |
 
-## Code of Conduct
+`GET /api/health` menampilkan instance dan hasil pemeriksaan database. Respons dengan `database: "error"` memerlukan diagnosis meskipun status HTTP 200. Periksa kedua instance sesuai [runbook](../docs/deploy/runbook.md).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Untuk rilis, baca [prosedur backend lab](../deploy/vm-backend/README.md). Pemilik database mengelola migrasi bersama melalui laptop. Container aplikasi menjalankan versi yang sama di belakang Nginx.
