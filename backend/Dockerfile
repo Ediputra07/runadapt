@@ -9,7 +9,7 @@ COPY . .
 RUN composer dump-autoload --optimize --no-dev
 
 # Tahap 2: runtime PHP + Apache
-FROM php:8.6-apache
+FROM php:8.4-apache
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libpq-dev \
