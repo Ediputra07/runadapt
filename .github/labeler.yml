@@ -8,7 +8,7 @@ backend:
   - changed-files:
       - any-glob-to-any-file: 'backend/**'
 
-db:
+database:
   - changed-files:
       - any-glob-to-any-file:
           - 'backend/database/**'

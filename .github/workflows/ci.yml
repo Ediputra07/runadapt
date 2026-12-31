@@ -74,6 +74,26 @@ jobs:
       - run: npm run test:export
       - run: npm audit --audit-level=high
 
+  image:
+    name: Image backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: docker build -t runadapt-ci backend
+      - name: Periksa Apache, driver PostgreSQL dan dependensi PHP tanpa koneksi eksternal
+        run: |
+          docker run --rm --network none runadapt-ci apache2ctl -t
+          docker run --rm --network none runadapt-ci php -r '
+            require "vendor/autoload.php";
+            if (!extension_loaded("pdo_pgsql") || !class_exists(Illuminate\Foundation\Application::class)) {
+                exit(1);
+            }
+            echo PHP_VERSION, PHP_EOL;
+          '
+
   docs:
     name: Tautan dan berkas repo
     runs-on: ubuntu-24.04
