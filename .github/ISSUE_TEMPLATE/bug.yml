@@ -1,46 +1,48 @@
 name: Bug
-description: Ada yang tidak berjalan sebagaimana mestinya
+description: Laporkan perilaku aplikasi atau layanan yang bisa diuji ulang.
 title: "[Bug] "
 labels: ["bug"]
 body:
-  - type: textarea
-    id: masalah
+  - type: markdown
     attributes:
-      label: Apa yang terjadi
-    validations:
-      required: true
-
-  - type: textarea
-    id: langkah
-    attributes:
-      label: Langkah memunculkan bug
-      placeholder: |
-        1. Buka halaman ...
-        2. Klik ...
-        3. Muncul error ...
-    validations:
-      required: true
-
-  - type: textarea
-    id: harapan
-    attributes:
-      label: Seharusnya
-    validations:
-      required: true
-
+      value: |
+        Issue ini publik. Untuk kerentanan gunakan [pelaporan privat](https://github.com/Ediputra07/runadapt/security/advisories/new).
+        Gunakan data sintetis dan tutup identitas, data check-in, alamat, token serta isi berkas lingkungan dengan blok hitam.
   - type: dropdown
     id: lingkungan
     attributes:
-      label: Terjadi di
+      label: Di mana masalah muncul?
       options:
-        - Lokal (laptop/Codespaces)
-        - VM cloud
-        - Keduanya
+        - Laptop dengan API lokal
+        - Browser atau HP melalui VM-frontend
+        - Terminal VM lab
+        - CI GitHub Actions
+        - Lebih dari satu lingkungan
     validations:
       required: true
-
+  - type: input
+    id: revisi
+    attributes:
+      label: Revisi dan waktu
+      description: Sebutkan hash commit jika tersedia, tanggal, jam WIB dan browser atau versi alat uji.
+    validations:
+      required: true
+  - type: textarea
+    id: langkah
+    attributes:
+      label: Bagaimana cara mengulangnya?
+      description: Sebutkan kondisi awal, urutan klik atau endpoint serta nilai contoh dari akun uji.
+    validations:
+      required: true
+  - type: textarea
+    id: hasil
+    attributes:
+      label: Hasil aktual dan yang diharapkan
+      description: Untuk health, sertakan kode HTTP, nama instance dan status database. Catat hasil pertama dan hasil setelah mencoba lagi.
+    validations:
+      required: true
   - type: textarea
     id: bukti
     attributes:
-      label: Bukti
-      description: Screenshot, log container (`docker logs <nama>`), atau pesan error.
+      label: Bukti yang sudah disamarkan
+      description: Periksa kembali gambar, kutipan log dan nama berkas sebelum mengirim.

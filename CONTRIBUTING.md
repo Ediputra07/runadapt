@@ -1,119 +1,58 @@
-# Panduan Kontribusi
+# Berkontribusi ke RunAdapt
 
-Aturan kerja tim RunAdapt. Singkat, tapi wajib diikuti semua anggota.
+Gunakan [panduan instalasi laptop](README.md#mulai-di-laptop) dan [kode etik](CODE_OF_CONDUCT.md). Jika temuan memungkinkan akses ke akun atau data pelari lain, ikuti [panduan keamanan](SECURITY.md) sebelum membuka issue.
 
-## Ringkasan alur
+## 1. Mulai dari issue
 
-```
-Issue ──▶ branch dari main ──▶ commit ──▶ pull request ──▶ 1 review ──▶ squash & merge ──▶ issue tertutup
-```
+Cari [issue terkait](https://github.com/Ediputra07/runadapt/issues) sebelum membuat yang baru. Pakai **Bug** untuk perilaku yang bisa diulang dan **Tugas** untuk fitur, dokumentasi atau operasi. Tuliskan hasil yang diharapkan, cara memeriksa, komponen dan bukti. Gunakan data sintetis. Ambil satu pekerjaan yang bisa diperiksa dalam satu PR.
 
-## 1. Persiapan sekali saja
+## 2. Buat branch dari main
 
-```bash
-git config --global user.name  "Nama Kamu"
-git config --global user.email "email-github-kamu@example.com"
-git config --global core.autocrlf input   # Windows: cegah file CRLF
-git clone https://github.com/Ediputra07/runadapt.git
-cd runadapt
-cp .env.example .env
-```
-
-Pakai editor yang mendukung **EditorConfig** (VS Code: pasang ekstensi *EditorConfig for VS Code*).
-
-## 2. Mulai dari issue
-
-- Setiap pekerjaan punya **issue**. Buat lewat template **Tugas** atau **Bug**.
-- Assign issue ke dirimu, lalu pindahkan kartunya ke **In Progress** di GitHub Projects.
-- Satu issue = satu pekerjaan yang bisa selesai dalam 1–2 hari. Kalau lebih besar, pecah.
-
-## 3. Branch
-
-Selalu mulai dari `main` terbaru:
+Periksa perubahan lokal dengan `git status -sb`. Simpan pekerjaanmu di branch terpisah sebelum berpindah. Di clone milik tim yang bersih, jalankan dari root:
 
 ```bash
-git git switch main
-git pull
-git switch -c feat/checkin-api
+git fetch origin main
+git switch -c feat/checkin-api origin/main
 ```
 
-| Awalan | Untuk | Contoh |
-|---|---|---|
-| `feat/` | fitur baru | `feat/checkin-api` |
-| `fix/` | perbaikan bug | `fix/login-token` |
-| `docs/` | dokumentasi | `docs/diagram-deployment` |
-| `chore/` | konfigurasi, Docker, deployment | `chore/compose-backend` |
-
-Tidak ada branch `dev`. Semua branch fitur langsung ke `main` lewat pull request.
-
-## 4. Commit
-
-Format: `<jenis>: <ringkasan>`, huruf kecil, tanpa titik di akhir.
-
-```
-feat: tambah endpoint check-in harian
-fix: perbaiki validasi RPE di atas 10
-docs: tambah diagram arsitektur deployment
-chore: perbarui konfigurasi Nginx backend
-```
-
-Commit sering tidak masalah. Semua commit di satu PR akan digabung jadi satu saat merge.
-
-## 5. Pull request
-
-```bash
-git push -u origin feat/checkin-api
-```
-
-1. Buka repo di GitHub, klik **Compare & pull request**.
-2. Isi template. Tulis `Closes #12` di bagian *Terkait* supaya issue tertutup otomatis setelah merge.
-3. Reviewer ditunjuk otomatis oleh **CODEOWNERS**. Minimal 1 approval.
-4. Label area (`backend`, `frontend`, …) dipasang otomatis oleh workflow.
-5. Setelah disetujui: **Squash and merge**. Branch terhapus otomatis.
-
-### Aturan review
-
-- Review dalam **24 jam**. Kalau sibuk, bilang di grup supaya orang lain yang review.
-- Cek: bisa dijalankan, tidak ada rahasia ter-commit, `.env.example` diperbarui bila perlu.
-- Komentar yang wajib diubah tulis jelas; saran opsional awali dengan `nit:`.
-
-### Branch tertinggal dari `main`
-
-```bash
-git switch feat/checkin-api
-git fetch origin
-git merge origin/main     # selesaikan konflik bila ada, lalu commit dan push
-```
-
-Pakai `merge`, bukan `rebase`, supaya tidak perlu force push.
-
-## 6. Rilis untuk demo
-
-Versi stabil ditandai dengan **tag** di `main`. VM di-deploy dari tag, bukan dari commit sembarang.
-
-```bash
-git switch main && git pull
-git tag v0.1-skeleton
-git push origin v0.1-skeleton
-```
-
-| Tag | Isi |
+| Awalan | Contoh |
 |---|---|
-| `v0.1-skeleton` | 2 instance backend + DB di VM terpisah berjalan |
-| `v0.x` | penambahan fitur |
-| `v1.0-demo` | versi yang dipresentasikan |
+| `feat/` | `feat/checkin-api` |
+| `fix/` | `fix/navigasi-checkin` |
+| `docs/` | `docs/diagram-deployment` |
+| `chore/` | `chore/ci-frontend` |
 
-## 7. Rahasia
+Gunakan konfigurasi Git milikmu. Kalau branch tertinggal, jalankan `git fetch origin main` lalu `git merge origin/main` pada branch kerja dan uji kembali hasil penyatuan. Koordinasikan perubahan pada branch yang dipakai bersama.
 
-- `.env` **tidak pernah** di-commit. Nilai rahasia dibagikan lewat kanal privat.
-- Variabel baru: tambahkan **namanya** ke `.env.example`, tanpa nilai.
-- Kalau rahasia terlanjur ter-commit: **segera ganti kuncinya** dan kabari tim. Menghapus file tidak menghapusnya dari riwayat Git.
+## 3. Verifikasi perubahan
 
-## 8. Dokumentasi dan bukti uji
+| Area | Pemeriksaan sebelum meminta review |
+|---|---|
+| Laravel dan database | [Tes backend](backend/README.md#pengujian). Tambah skenario gagal dan cek akses pengguna lain bila menyentuh data privat. Cocokkan migrasi dengan [ERD](docs/database/README.md). |
+| SPA | [Lint, build dan tes ekspor](frontend/README.md#pemeriksaan-produksi). Coba menu dan URL langsung. Sertakan lebar layar bila mengubah tampilan. |
+| Deployment | Cek sintaks dan konfigurasi tanpa mencetak rahasia. Ikuti [runbook](docs/deploy/runbook.md) bersama operator. Jangan menjalankan migrasi atau seeder pada VM lab. |
+| Dokumentasi | Cocokkan perintah dengan folder, kontrak dan versi sebenarnya. Periksa tautan lokal dan sebutkan hal yang belum diuji. |
+| Dependensi | Sertakan manifest dan lockfile yang berubah. Tinjau catatan rilis, dampak dan hasil audit sesuai [panduan pemeliharaan](docs/PEMELIHARAAN.md). |
 
-- Screenshot pengujian ditempel di PR terkait. Ini sumber utama bahan laporan.
-- Setiap anggota menulis dokumentasi bagian teknis yang ia kerjakan di `docs/`.
+Bila endpoint berubah, perbarui [kontrak API](docs/api/README.md), koleksi Postman dan penanganan kesalahan SPA. Laporkan perubahan skema ke penanggung jawab database. Pakai blok hitam permanen untuk menyensor tangkapan layar. Periksa ulang bahwa salinan yang dibagikan sudah aman.
 
-## Bantuan
+## 4. Commit dan pull request
 
-Bingung atau stuck lebih dari 1 jam? Tanya di grup atau tulis komentar di issue. Lebih cepat bertanya daripada menebak.
+Gunakan format `jenis: ringkasan` dengan huruf kecil dan tanpa titik akhir. Contoh berikut mengasumsikan hanya dua file tersebut yang kamu ubah.
+
+```bash
+git add -- README.md CONTRIBUTING.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "docs: perjelas cara menyiapkan lingkungan lokal"
+git push -u origin HEAD
+```
+
+1. Buka PR ke `main` dan isi [templat PR](.github/pull_request_template.md). Cantumkan `Closes #nomor` jika semua syarat selesai, atau `Refs #nomor` bila masih perlu uji lanjutan. Untuk perubahan yang berasal dari Dependabot, tautkan PR atau advisori terkait tanpa menyalin data sensitif.
+2. Periksa pemilik area di [CODEOWNERS](.github/CODEOWNERS). Minta satu anggota lain memeriksa hasil dan meninggalkan **Approve** atau **Request changes** disertai alasan. Target review tim 24 jam. Alihkan ke anggota lain bila berhalangan.
+3. Selesaikan komentar dan cek CI untuk commit terbaru. Setelah satu persetujuan dan semua pemeriksaan yang relevan lulus, gunakan **Squash and merge**. Semua perubahan ke `main` melalui PR.
+4. Catat bukti pada issue. Perbarui [status proyek](docs/STATUS.md) saat ada perubahan status tim. Penggabungan dokumen operasi belum membuktikan operator lain berhasil menjalankannya.
+
+## 5. Serah terima
+
+Catat revisi yang diuji serta waktu dan lingkungan pengujian. Periksa dampak perubahan sebelum memilih komponen yang perlu di-deploy. Untuk perubahan panduan saja, cukup tinjau tautan dan perintah. Simpan data akses, cadangan dan bukti mentah di ruang privat tim.

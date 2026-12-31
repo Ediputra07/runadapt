@@ -20,3 +20,14 @@ backups/
 # hasil build SPA di VM-frontend
 deploy/vm-frontend/site/
 frontend/out/
+# Data kerja yang hanya dipakai di laptop
+*.sqlite-*
+*.sqlite3
+*.sql.gz
+*.p12
+*.pfx
+*.key
+*.pem
+auth.json
+/spa*.tar.gz
+/RUNADAPT.local.md
